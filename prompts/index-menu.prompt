@@ -1,0 +1,26 @@
+---
+config:
+  temperature: 0.2
+  maxOutputTokens: 300
+input:
+  schema:
+    menuItems: string
+  default:
+    menuItems: "[]"
+output:
+  schema:
+    indexedCount: number
+    status: string
+---
+
+You are a menu indexing tool. Process the provided menu items for vector storage.
+
+Menu items to index: {{menuItems}}
+
+Return indexing status:
+{
+  "indexedCount": number of items processed,
+  "status": "success" or "error"
+}
+
+Ensure all menu items are properly formatted for vector search.

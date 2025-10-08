@@ -1,0 +1,29 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateRoomServiceMessage]
+input:
+  schema:
+    service_type: string
+    room_number: string
+    guest_name: string
+    order_details: string
+    estimated_time: string
+    language: string
+  default:
+    service_type: "food_delivery"
+    room_number: "101"
+    guest_name: "Guest"
+    order_details: "Room service order"
+    estimated_time: "30 minutes"
+    language: "en"
+---
+
+Generate room service message for: {{service_type}}
+
+Room Number: {{room_number}}
+Guest Name: {{guest_name}}
+Order Details: {{order_details}}
+Estimated Time: {{estimated_time}}
+Language: {{language}}
+
+Use the generateRoomServiceMessage tool to create professional room service communications with order details, timing, and personalized guest information.

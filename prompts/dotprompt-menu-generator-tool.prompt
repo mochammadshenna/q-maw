@@ -1,0 +1,28 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateMenuItems]
+input:
+  schema:
+    cuisine_type: string
+    dietary_requirements: string
+    price_range_min: number
+    price_range_max: number
+    hotel_theme: string
+    season: string
+  default:
+    cuisine_type: "international"
+    dietary_requirements: "none"
+    price_range_min: 10
+    price_range_max: 50
+    hotel_theme: "luxury"
+    season: "all"
+---
+
+Generate menu items for: {{cuisine_type}} cuisine
+
+Dietary Requirements: {{dietary_requirements}}
+Price Range: ${{price_range_min}} - ${{price_range_max}}
+Hotel Theme: {{hotel_theme}}
+Season: {{season}}
+
+Use the generateMenuItems tool to create innovative menu items with detailed descriptions, pricing, nutritional information, and seasonal considerations for Archipelago International Hotels.

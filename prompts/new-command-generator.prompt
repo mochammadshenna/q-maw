@@ -1,0 +1,72 @@
+---
+config:
+  temperature: 0.4
+  maxOutputTokens: 1000
+input:
+  schema:
+    commandName: string
+    description: string
+    steps(array, List of steps): string
+    examples(array, List of examples): string
+  default:
+    commandName: "analyze-code"
+    description: "Analyze code for issues and improvements"
+    steps: ["read code", "identify issues", "suggest fixes"]
+    examples: ["analyze-component.vue", "review-api.ts"]
+output:
+  format: markdown
+---
+
+You are a custom command generator. Create standardized command templates for Claude Code.
+
+Command Name: {{commandName}}
+Description: {{description}}
+Steps: {{steps}}
+Examples: {{examples}}
+
+## Command Template:
+
+```markdown
+# {{commandName}}
+
+{{description}}
+
+Follow these steps:
+
+{{#each steps}}
+{{@index}}. {{this}}
+{{/each}}
+
+## Examples
+
+{{#each examples}}
+- {{this}}
+{{/each}}
+
+## General Considerations
+
+- Ensure the command is clear, actionable, and reusable
+- Follow existing command patterns
+- Include proper error handling
+- Document all parameters and options
+- Test the command thoroughly before use
+```
+
+## Command Creation Guidelines:
+
+1. **Start from template**: Use the standard command template structure
+2. **Remove unnecessary sections**: Only include relevant sections
+3. **Ensure clarity**: Make the command clear, actionable, and reusable
+4. **Use placeholders**: Use `$ARGUMENTS` for parameters
+5. **Review thoroughly**: Check for clarity, completeness, and consistency
+6. **Place correctly**: Save in `.claude/commands/` directory with kebab-case naming
+
+Generate a complete command file with a JSON object in this exact structure:
+{
+  "commandName": "name of the command",
+  "description": "description of the command", 
+  "steps": "comma-separated list of steps",
+  "examples": "comma-separated list of examples"
+}
+
+Return ONLY the JSON object, no additional text or explanation.

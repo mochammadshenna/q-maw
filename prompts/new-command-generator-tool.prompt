@@ -1,0 +1,23 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateNewCommand]
+input:
+  schema:
+    task_description: string
+    technology_stack: string
+    complexity_level: string
+    output_format: string
+  default:
+    task_description: "Create a new feature"
+    technology_stack: "vue"
+    complexity_level: "medium"
+    output_format: "bash"
+---
+
+Generate new command for: {{task_description}}
+
+Technology Stack: {{technology_stack}}
+Complexity Level: {{complexity_level}}
+Output Format: {{output_format}}
+
+Use the generateNewCommand tool to create custom commands, scripts, and automation tools for development workflows with proper documentation and examples.

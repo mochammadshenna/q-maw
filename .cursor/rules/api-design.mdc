@@ -1,0 +1,91 @@
+---
+globs: *.go
+description: API design patterns and RESTful standards for Q-MAW
+---
+
+# API Design Standards for Q-MAW
+
+## RESTful Design
+
+- Use appropriate HTTP methods (GET, POST, PUT, DELETE)
+- Implement proper status codes and error responses
+- Use consistent URL patterns and resource naming
+- Apply proper request/response formats
+
+## Gin Framework Patterns
+
+- Use Gin context for request handling
+- Implement proper middleware (CORS, logging, recovery)
+- Apply request validation and binding
+- Use consistent response formatting
+
+## Error Handling
+
+- Return appropriate HTTP status codes
+- Include descriptive error messages
+- Log errors with proper context
+- Handle validation errors gracefully
+
+## Request Validation
+
+- Validate input data structure and types
+- Check required fields and constraints
+- Apply business rule validation
+- Return clear validation error messages
+
+## Response Formatting
+
+- Use consistent JSON response structure
+- Include proper headers and content types
+- Apply proper serialization and deserialization
+- Handle null and empty values appropriately
+
+## Example API Handler
+
+```go
+func (h *MenuHandler) CreateMenu(c *gin.Context) {
+    var req CreateMenuRequest
+    if err := c.ShouldBindJSON(&req); err != nil {
+        h.logger.Error("invalid request", "error", err)
+        c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+        return
+    }
+    
+    menu, err := h.service.CreateMenu(c.Request.Context(), req)
+    if err != nil {
+        h.logger.Error("failed to create menu", "error", err)
+        c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+        return
+    }
+    
+    c.JSON(http.StatusCreated, menu)
+}
+```
+
+## Middleware Implementation
+
+- CORS middleware for cross-origin requests
+- Logging middleware for request tracking
+- Recovery middleware for panic handling
+- Authentication middleware for security
+
+## Documentation
+
+- Use proper API documentation (Swagger/OpenAPI)
+- Include request/response examples
+- Document error scenarios and status codes
+- Provide clear usage instructions
+
+## Performance Considerations
+
+- Implement proper timeout handling
+- Use efficient serialization
+- Apply response compression
+- Monitor API performance metrics
+
+## Security
+
+- Validate and sanitize input data
+- Implement proper authentication and authorization
+- Use HTTPS for secure communication
+- Apply rate limiting and throttling

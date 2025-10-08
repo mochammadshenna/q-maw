@@ -1,0 +1,20 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateSpeech]
+input:
+  schema:
+    text: string
+    language: string
+    voice: string
+  default:
+    text: "Hello, welcome to our hotel"
+    language: "en"
+    voice: "female"
+---
+
+Convert this text to speech: {{text}}
+
+Language: {{language}}
+Voice: {{voice}}
+
+Use the generateSpeech tool to convert the text to audio and provide details about the generated audio file including URL, duration, format, and technical specifications.

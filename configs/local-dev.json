@@ -1,0 +1,42 @@
+{
+    "servers": [
+        {
+            "name": "local-python",
+            "type": "stdio",
+            "command": "python",
+            "args": [
+                "-m",
+                "mcp_server"
+            ],
+            "env": {
+                "PYTHONPATH": "/Users/msw/Desktop/mcp-servers/python"
+            },
+            "enabled": true,
+            "timeout": 30,
+            "retry_attempts": 3,
+            "priority": 1
+        },
+        {
+            "name": "local-node",
+            "type": "stdio",
+            "command": "node",
+            "args": [
+                "server.js"
+            ],
+            "env": {
+                "NODE_ENV": "development"
+            },
+            "enabled": true,
+            "timeout": 30,
+            "retry_attempts": 3,
+            "priority": 2
+        }
+    ],
+    "global": {
+        "max_concurrent_connections": 5,
+        "connection_pool_size": 3,
+        "health_check_interval": 30,
+        "circuit_breaker_threshold": 3,
+        "circuit_breaker_timeout": 60
+    }
+}

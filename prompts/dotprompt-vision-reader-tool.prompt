@@ -1,0 +1,23 @@
+---
+system: "Answer questions using the tools you have."
+tools: [readMenuFromImage]
+input:
+  schema:
+    image_url: string
+    language: string
+    extraction_type: string
+    format_output: string
+  default:
+    image_url: ""
+    language: "en"
+    extraction_type: "full_menu"
+    format_output: "structured"
+---
+
+Read menu from image: {{image_url}}
+
+Language: {{language}}
+Extraction Type: {{extraction_type}}
+Format Output: {{format_output}}
+
+Use the readMenuFromImage tool to extract menu information from images with OCR, translate if needed, and structure the data for hotel management systems.

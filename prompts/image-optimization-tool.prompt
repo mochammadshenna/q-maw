@@ -1,0 +1,26 @@
+---
+system: "Answer questions using the tools you have."
+tools: [optimizeImage]
+input:
+  schema:
+    image_url: string
+    optimization_type: string
+    target_size: string
+    quality: number
+    format: string
+  default:
+    image_url: ""
+    optimization_type: "general"
+    target_size: "web"
+    quality: 85
+    format: "jpeg"
+---
+
+Optimize image: {{image_url}}
+
+Optimization Type: {{optimization_type}}
+Target Size: {{target_size}}
+Quality: {{quality}}
+Format: {{format}}
+
+Use the optimizeImage tool to optimize images for web, mobile, or print with appropriate compression, resizing, and format conversion while maintaining quality.

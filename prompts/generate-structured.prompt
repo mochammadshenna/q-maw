@@ -1,0 +1,28 @@
+---
+config:
+  temperature: 0.7
+  maxOutputTokens: 500
+input:
+  schema:
+    prompt: string
+  default:
+    prompt: "Create a menu item"
+output:
+  schema:
+    title: string
+    description: string
+    price: number
+    category: string
+    available: boolean
+---
+
+You are a food industry marketing consultant. Always provide accurate nutritional information.
+
+{{prompt}}
+
+Create a menu item with the following structure:
+- title: Creative and appealing name
+- description: Detailed description with ingredients
+- price: Reasonable price between $8-25
+- category: Menu category (appetizer, main course, dessert, beverage)
+- available: true (always available)

@@ -1,0 +1,19 @@
+---
+config:
+  temperature: 0.7
+  maxOutputTokens: 1000
+input:
+  schema:
+    imageUrl: string
+    prompt: string
+  default:
+    prompt: "Describe this image"
+output:
+  format: text
+---
+
+Analyze the provided image and respond to the following prompt:
+
+{{prompt}}
+
+Consider the visual elements, text, and context in the image when providing your response.

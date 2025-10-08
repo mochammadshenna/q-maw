@@ -1,0 +1,26 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateMultilingualSpeech]
+input:
+  schema:
+    text: string
+    source_language: string
+    target_languages: string
+    voice_type: string
+    context: string
+  default:
+    text: "Welcome to our hotel"
+    source_language: "en"
+    target_languages: ["es", "fr", "de", "ja"]
+    voice_type: "welcoming"
+    context: "hotel_welcome"
+---
+
+Generate multilingual speech for: {{text}}
+
+Source Language: {{source_language}}
+Target Languages: {{target_languages}}
+Voice Type: {{voice_type}}
+Context: {{context}}
+
+Use the generateMultilingualSpeech tool to create high-quality speech in multiple languages with appropriate cultural context and pronunciation.

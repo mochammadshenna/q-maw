@@ -1,0 +1,61 @@
+---
+globs: *.go
+description: Genkit framework patterns and best practices for Q-MAW
+---
+
+# Genkit Framework Patterns for Q-MAW
+
+## Flow Definition
+
+- Use `genkit.DefineFlow` for AI flows
+- Implement proper input/output types
+- Use structured output with JSON schema validation
+- Apply streaming for real-time responses
+
+## Model Configuration
+
+- Use `googleai/gemini-2.5-flash` as default model
+- Configure models with `googlegenai.GoogleAIModel`
+- Set appropriate temperature and max output tokens
+- Use `ai.WithModelName` for flow-specific model selection
+
+## Prompt Engineering
+
+- Use Dotprompt files in [prompts/](mdc:prompts/) directory
+- Implement structured input/output schemas for hotel operations
+- Include hospitality industry context in prompts (rooms, facilities, guest services)
+- Validate prompt templates and schemas for hotel management workflows
+- Support hotel-specific prompts: room recommendations, event management, guest reviews
+
+## Tool Integration
+
+- Define tools with `genkit.DefineTool`
+- Implement proper error handling in tool functions
+- Use tools for dynamic menu generation and validation
+- Apply business logic through tool execution
+- Support hotel-specific tools: room booking, facility management, guest services
+- Handle meeting room, ballroom, and expo space reservations
+- Manage offers, events, and press release distribution
+
+## RAG Implementation
+
+- Use vector stores for menu search and recommendations
+- Implement proper indexing and retrieval for hotel information
+- Apply context-aware responses for guest interactions
+- Use embedding models for semantic search of rooms, facilities, and services
+- Support destination and attraction recommendations
+- Handle guest review analysis and response generation
+
+## MCP Integration
+
+- Implement MCP server with `mcp.NewMCPServer`
+- Use MCP client for consuming external tools
+- Apply proper connection management and error handling
+- Follow MCP protocol standards
+
+## Performance Optimization
+
+- Use caching for frequently accessed data
+- Implement streaming for large responses
+- Apply proper timeout configurations
+- Monitor performance metrics and response times

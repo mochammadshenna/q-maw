@@ -1,0 +1,73 @@
+---
+config:
+  temperature: 0.4
+  maxOutputTokens: 1500
+input:
+  schema:
+    projectType: string
+    features: string
+    requirements: string
+  default:
+    projectType: "vue"
+    features: ["routing", "state-management", "api-calls"]
+    requirements: "Standard Vue.js project with TypeScript"
+output:
+  schema:
+    structure: string
+    files: string
+    commands: string
+    documentation: string
+---
+
+You are a project structure generator. Create a standardized project structure based on the requirements.
+
+Project Type: {{projectType}}
+Features: {{features}}
+Requirements: {{requirements}}
+
+## Generate Project Structure:
+
+### For Vue.js Projects:
+```
+public/ # Public static files (favicon, robots.txt, static images, etc.)
+src/
+├── api/ # MUST export individual functions that fetch data
+│   ├── users.ts # User-related API functions
+│   └── posts.ts # Post-related API functions
+├── components/ # Reusable Vue components
+│   ├── ui/ # Base UI components (buttons, inputs, etc.)
+│   ├── layout/ # Layout components (header, footer, sidebar)
+│   └── features/ # Feature-specific components
+├── composables/ # Composition functions
+├── stores/ # Pinia stores for global state
+├── pages/ # Page components (Vue Router)
+├── plugins/ # Vue plugins
+├── utils/ # Global utility pure functions
+├── assets/ # Static assets processed by Vite
+├── main.ts # Entry point
+├── App.vue # Root component
+└── router/ # Vue Router configuration
+```
+
+### For Go Projects:
+```
+cmd/ # Application entry points
+internal/ # Private application code
+├── config/ # Configuration management
+├── flows/ # Business logic flows
+├── server/ # HTTP server
+└── types/ # Type definitions
+prompts/ # Dotprompt files
+scripts/ # Automation scripts
+docs/ # Documentation
+```
+
+Generate a complete project structure with a JSON object in this exact structure:
+{
+  "structure": "detailed directory tree structure as text",
+  "files": "comma-separated list of files to create with their purposes",
+  "commands": "comma-separated list of setup commands",
+  "documentation": "project setup instructions"
+}
+
+Return ONLY the JSON object, no additional text or explanation.

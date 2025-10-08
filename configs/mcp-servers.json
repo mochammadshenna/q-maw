@@ -1,0 +1,61 @@
+{
+    "servers": [
+        {
+            "name": "local-python-tools",
+            "type": "stdio",
+            "command": "python",
+            "args": [
+                "-m",
+                "mcp_server"
+            ],
+            "env": {
+                "PYTHONPATH": "/path/to/python/mcp/server"
+            },
+            "enabled": false,
+            "timeout": 30,
+            "retry_attempts": 3,
+            "priority": 1
+        },
+        {
+            "name": "remote-node-tools",
+            "type": "sse",
+            "command": "node",
+            "args": [
+                "server.js"
+            ],
+            "env": {
+                "NODE_ENV": "production"
+            },
+            "enabled": false,
+            "timeout": 60,
+            "retry_attempts": 5,
+            "priority": 2,
+            "url": "http://localhost:3001"
+        },
+        {
+            "name": "cloud-ai-tools",
+            "type": "sse",
+            "command": "curl",
+            "args": [
+                "-X",
+                "POST",
+                "https://api.example.com/mcp"
+            ],
+            "env": {
+                "API_KEY": "your_api_key"
+            },
+            "enabled": false,
+            "timeout": 120,
+            "retry_attempts": 3,
+            "priority": 3,
+            "url": "https://api.example.com/mcp"
+        }
+    ],
+    "global": {
+        "max_concurrent_connections": 10,
+        "connection_pool_size": 5,
+        "health_check_interval": 30,
+        "circuit_breaker_threshold": 5,
+        "circuit_breaker_timeout": 60
+    }
+}

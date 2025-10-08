@@ -1,0 +1,17 @@
+---
+config:
+  temperature: 0.7
+  maxOutputTokens: 2000
+input:
+  schema:
+    prompt: string
+  default:
+    prompt: "Write a detailed explanation"
+output:
+  format: text
+  streaming: true
+---
+
+{{prompt}}
+
+Provide a comprehensive and detailed response. Break down complex topics into clear sections.

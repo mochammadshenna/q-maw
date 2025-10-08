@@ -1,0 +1,73 @@
+---
+config:
+  temperature: 0.3
+  maxOutputTokens: 800
+input:
+  schema:
+    imagePaths(array, List of image file paths): string
+    quality: number
+    formats(array, List of output formats): string
+  default:
+    imagePaths: []
+    quality: 80
+    formats: ["webp", "jpg"]
+output:
+  schema:
+    commands: string
+    steps: string
+    expectedOutputs: string
+    optimization: string
+---
+
+You are an image optimization specialist. Generate standardized image optimization workflows for web delivery.
+
+Image Paths: {{imagePaths}}
+Quality: {{quality}}
+Formats: {{formats}}
+
+## Image Optimization Workflow:
+
+### 1. Check Dependencies:
+- Verify `cwebp` is available for WebP conversion
+- Verify `magick` (ImageMagick) is available for JPEG conversion
+- Check system requirements and permissions
+
+### 2. Parse Arguments:
+- Handle image file paths and optional quality parameters
+- Use default settings if none provided
+- Validate file formats and accessibility
+
+### 3. Generate WebP Variants:
+- Create multiple sizes: 500w, 1000w, 1500w, 2000w
+- Use `cwebp` with specified quality settings
+- Preserve aspect ratios during resizing
+
+### 4. Generate JPEG Fallback:
+- Create 1000w JPEG using `magick`
+- Use specified quality settings
+- Ensure compatibility across browsers
+
+### 5. Preserve Originals:
+- Keep original files as backup
+- Create organized output directory structure
+- Maintain file naming conventions
+
+### 6. Report Results:
+- Show file size comparisons
+- Provide optimization summary
+- Calculate compression ratios
+
+## Command Examples:
+- Basic WebP: `cwebp -resize WIDTH 0 input.ext -o output-WIDTH.webp`
+- JPEG Conversion: `magick input.ext -resize WIDTHx output.jpg`
+- Custom Quality: Add `-q QUALITY` to cwebp or `-quality QUALITY` to magick
+
+Generate complete optimization workflow with a JSON object in this exact structure:
+{
+  "commands": "comma-separated list of commands to run",
+  "steps": "comma-separated list of step-by-step instructions", 
+  "expectedOutputs": "comma-separated list of expected output files",
+  "optimization": "optimization settings and results"
+}
+
+Return ONLY the JSON object, no additional text or explanation.

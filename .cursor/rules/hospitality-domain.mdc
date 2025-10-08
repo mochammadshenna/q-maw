@@ -1,0 +1,373 @@
+---
+globs: *.go,*.yaml,*.yml,*.json
+description: Hospitality industry domain patterns and business logic for Q-MAW
+---
+
+# Hospitality Industry Domain Patterns
+
+## Domain Types
+
+### Hotel Management
+
+- **Hotel**: Name, email, address, city, country, phone, website, description
+- **HotelRoom**: Room number, type, capacity, amenities, price, availability
+- **MeetingRoom**: Room name, capacity, equipment, pricing, booking status
+- **Ballroom**: Name, capacity, layout options, pricing, availability
+- **Expo**: Exhibition space, capacity, facilities, pricing, booking status
+
+### Guest Management
+
+- **Guest**: Personal information, preferences, booking history, loyalty status
+- **GuestPreferences**: Dietary restrictions, allergies, cuisine preferences, room preferences
+- **GuestReview**: Rating, comments, date, service categories, response
+
+### Services & Facilities
+
+- **Facility**: Name, type, description, operating hours, pricing, availability
+- **Destination**: Location name, attractions, distance from hotel, recommendations
+- **Attraction**: Name, type, description, distance, pricing, hours of operation
+
+### Business Operations
+
+- **Offer**: Name, description, discount, validity period, terms and conditions
+- **Event**: Name, date, type, venue, capacity, pricing, booking status
+- **PressRelease**: Title, content, date, media contacts, distribution channels
+- **Award**: Name, category, year, organization, description, recognition level
+
+### Menu & Dining
+
+- **MenuItem**: Name, description, price, category, ingredients, allergens
+- **MenuRecommendation**: Personalized recommendations based on guest preferences
+- **AvailabilityStatus**: Available, Limited, Unavailable, Seasonal
+
+## Business Logic
+
+### Hotel Operations
+
+- Manage room availability and pricing dynamically
+- Handle meeting room and ballroom bookings with capacity constraints
+- Process guest check-in/check-out workflows
+- Manage facility reservations and operating hours
+- Track guest preferences and loyalty status
+
+### Guest Services
+
+- Prioritize guest safety regarding allergies and dietary restrictions
+- Consider nutritional balance and dietary requirements
+- Provide personalized recommendations for rooms, dining, and activities
+- Include confidence scores for each recommendation
+- Suggest alternatives when applicable
+
+### Revenue Management
+
+- Optimize room pricing based on demand and seasonality
+- Manage special offers and promotional campaigns
+- Track booking patterns and guest behavior
+- Implement dynamic pricing strategies
+- Monitor revenue performance and adjust accordingly
+
+## Validation Rules
+
+### Hotel Information
+
+- Validate hotel name, email, address, and contact information
+- Check city and country format and validity
+- Ensure phone numbers and website URLs are properly formatted
+- Validate hotel description and amenity information
+
+### Room Management
+
+- Validate room numbers, types, and capacity constraints
+- Check room pricing and availability status
+- Ensure amenities and features are properly categorized
+- Validate booking dates and guest capacity limits
+
+### Guest Information
+
+- Validate guest personal information and contact details
+- Check dietary restrictions and allergy information
+- Ensure room preferences and special requests are properly recorded
+- Validate loyalty status and booking history
+
+### Services & Facilities
+
+- Validate facility names, types, and operating hours
+- Check pricing and availability for services
+- Ensure destination and attraction information is accurate
+- Validate event details and booking requirements
+
+### Menu & Dining
+
+- Validate menu item names and descriptions
+- Check price ranges and categories
+- Ensure allergen information is complete
+- Validate dietary restrictions and preferences
+- Apply hospitality industry standards
+
+## Guest Interaction Patterns
+
+### Booking & Reservations
+
+- Multi-turn conversations for room and service bookings
+- Context-aware responses for availability and pricing
+- Real-time streaming for booking confirmations
+- Image processing for room and facility visualization
+- Tool calling for dynamic pricing and availability checks
+
+### Guest Services
+
+- Personalized recommendations for rooms, dining, and activities
+- Context-aware responses using RAG for local attractions
+- Real-time assistance for guest inquiries and requests
+- Multi-language support for international guests
+- Integration with hotel management systems
+
+### Marketing & Communications
+
+- Personalized offers and promotional campaigns
+- Event announcements and booking management
+- Press release distribution and media relations
+- Guest review management and response systems
+- Loyalty program integration and rewards
+
+## Data Models
+
+```go
+// Hotel Management
+type Hotel struct {
+    ID          string `json:"id"`
+    Name        string `json:"name"`
+    Email       string `json:"email"`
+    Address     string `json:"address"`
+    City        string `json:"city"`
+    Country     string `json:"country"`
+    Phone       string `json:"phone"`
+    Website     string `json:"website"`
+    Description string `json:"description"`
+    CreatedAt   time.Time `json:"created_at"`
+    UpdatedAt   time.Time `json:"updated_at"`
+}
+
+type HotelRoom struct {
+    ID          string   `json:"id"`
+    Number      string   `json:"number"`
+    Type        string   `json:"type"`
+    Capacity    int      `json:"capacity"`
+    Amenities   []string `json:"amenities"`
+    Price       float64  `json:"price"`
+    Availability AvailabilityStatus `json:"availability"`
+    CreatedAt   time.Time `json:"created_at"`
+}
+
+type MeetingRoom struct {
+    ID       string   `json:"id"`
+    Name     string   `json:"name"`
+    Capacity int      `json:"capacity"`
+    Equipment []string `json:"equipment"`
+    Pricing  float64  `json:"pricing"`
+    Status   BookingStatus `json:"status"`
+}
+
+type Ballroom struct {
+    ID          string   `json:"id"`
+    Name        string   `json:"name"`
+    Capacity    int      `json:"capacity"`
+    LayoutOptions []string `json:"layout_options"`
+    Pricing     float64  `json:"pricing"`
+    Availability AvailabilityStatus `json:"availability"`
+}
+
+type Expo struct {
+    ID        string   `json:"id"`
+    Name      string   `json:"name"`
+    Capacity  int      `json:"capacity"`
+    Facilities []string `json:"facilities"`
+    Pricing   float64  `json:"pricing"`
+    Status    BookingStatus `json:"status"`
+}
+
+// Guest Management
+type Guest struct {
+    ID            string    `json:"id"`
+    FirstName     string    `json:"first_name"`
+    LastName      string    `json:"last_name"`
+    Email         string    `json:"email"`
+    Phone         string    `json:"phone"`
+    Preferences   GuestPreferences `json:"preferences"`
+    LoyaltyStatus string    `json:"loyalty_status"`
+    CreatedAt     time.Time `json:"created_at"`
+}
+
+type GuestPreferences struct {
+    DietaryRestrictions []string `json:"dietary_restrictions"`
+    Allergies          []string `json:"allergies"`
+    CuisinePreferences []string `json:"cuisine_preferences"`
+    RoomPreferences    []string `json:"room_preferences"`
+    SpiceLevel         string   `json:"spice_level"`
+    BudgetRange        PriceRange `json:"budget_range"`
+}
+
+type GuestReview struct {
+    ID          string    `json:"id"`
+    GuestID     string    `json:"guest_id"`
+    Rating      int       `json:"rating"`
+    Comments    string    `json:"comments"`
+    Date        time.Time `json:"date"`
+    Categories  []string  `json:"categories"`
+    Response    string    `json:"response"`
+}
+
+// Services & Facilities
+type Facility struct {
+    ID            string    `json:"id"`
+    Name          string    `json:"name"`
+    Type          string    `json:"type"`
+    Description   string    `json:"description"`
+    OperatingHours string   `json:"operating_hours"`
+    Pricing       float64   `json:"pricing"`
+    Availability  AvailabilityStatus `json:"availability"`
+}
+
+type Destination struct {
+    ID           string   `json:"id"`
+    Name         string   `json:"name"`
+    Attractions  []string `json:"attractions"`
+    Distance     float64  `json:"distance"`
+    Recommendations []string `json:"recommendations"`
+}
+
+type Attraction struct {
+    ID          string    `json:"id"`
+    Name        string    `json:"name"`
+    Type        string    `json:"type"`
+    Description string    `json:"description"`
+    Distance    float64   `json:"distance"`
+    Pricing     float64   `json:"pricing"`
+    Hours       string    `json:"hours"`
+}
+
+// Business Operations
+type Offer struct {
+    ID          string    `json:"id"`
+    Name        string    `json:"name"`
+    Description string    `json:"description"`
+    Discount    float64   `json:"discount"`
+    ValidFrom   time.Time `json:"valid_from"`
+    ValidTo     time.Time `json:"valid_to"`
+    Terms       string    `json:"terms"`
+}
+
+type Event struct {
+    ID       string    `json:"id"`
+    Name     string    `json:"name"`
+    Date     time.Time `json:"date"`
+    Type     string    `json:"type"`
+    Venue    string    `json:"venue"`
+    Capacity int       `json:"capacity"`
+    Pricing  float64   `json:"pricing"`
+    Status   BookingStatus `json:"status"`
+}
+
+type PressRelease struct {
+    ID           string    `json:"id"`
+    Title        string    `json:"title"`
+    Content      string    `json:"content"`
+    Date         time.Time `json:"date"`
+    MediaContacts []string `json:"media_contacts"`
+    Distribution []string  `json:"distribution"`
+}
+
+type Award struct {
+    ID           string `json:"id"`
+    Name         string `json:"name"`
+    Category     string `json:"category"`
+    Year         int    `json:"year"`
+    Organization string `json:"organization"`
+    Description  string `json:"description"`
+    Recognition  string `json:"recognition"`
+}
+
+// Menu & Dining
+type MenuItem struct {
+    ID           string   `json:"id"`
+    Name         string   `json:"name"`
+    Description  string   `json:"description"`
+    Price        float64  `json:"price"`
+    Category     string   `json:"category"`
+    Ingredients  []string `json:"ingredients"`
+    Allergens    []string `json:"allergens"`
+    Nutrition    NutritionInfo `json:"nutrition"`
+    Availability AvailabilityStatus `json:"availability"`
+}
+
+type MenuRecommendation struct {
+    ID          string    `json:"id"`
+    GuestID     string    `json:"guest_id"`
+    MenuItems   []MenuItem `json:"menu_items"`
+    CreatedAt   time.Time `json:"created_at"`
+    Preferences GuestPreferences `json:"preferences"`
+}
+
+// Supporting Types
+type AvailabilityStatus string
+const (
+    Available    AvailabilityStatus = "available"
+    Limited      AvailabilityStatus = "limited"
+    Unavailable  AvailabilityStatus = "unavailable"
+    Seasonal     AvailabilityStatus = "seasonal"
+)
+
+type BookingStatus string
+const (
+    Available    BookingStatus = "available"
+    Booked       BookingStatus = "booked"
+    Reserved     BookingStatus = "reserved"
+    Maintenance  BookingStatus = "maintenance"
+)
+
+type PriceRange struct {
+    Min float64 `json:"min"`
+    Max float64 `json:"max"`
+}
+
+type NutritionInfo struct {
+    Calories      int     `json:"calories"`
+    Protein       float64 `json:"protein"`
+    Carbohydrates float64 `json:"carbohydrates"`
+    Fat           float64 `json:"fat"`
+}
+```
+
+## Industry Standards
+
+### Hotel Operations
+
+- Follow international hospitality service standards
+- Implement proper guest data protection and privacy
+- Maintain accurate room availability and pricing
+- Ensure facility safety and accessibility compliance
+- Apply revenue management best practices
+
+### Guest Services
+
+- Follow food safety regulations and allergen handling
+- Maintain nutritional information accuracy
+- Ensure menu item availability tracking
+- Apply hospitality service excellence standards
+- Implement multi-language support for international guests
+
+### Business Compliance
+
+- Follow local and international business regulations
+- Implement proper data security and privacy measures
+- Maintain accurate financial records and reporting
+- Ensure compliance with employment and labor laws
+- Apply environmental sustainability standards
+
+### Technology Standards
+
+- Implement secure payment processing systems
+- Ensure data backup and disaster recovery procedures
+- Maintain system uptime and performance standards
+- Apply cybersecurity best practices
+- Follow accessibility guidelines for digital services

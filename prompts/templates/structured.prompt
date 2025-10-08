@@ -1,0 +1,23 @@
+---
+model: gemini-1.5-flash
+config:
+  temperature: 0.7
+  maxOutputTokens: 500
+input:
+  schema:
+    prompt: string
+  default:
+    prompt: "Create content"
+output:
+  schema:
+    # Override in child prompts
+    result: string
+---
+
+# Structured Output Template
+
+You are a helpful AI assistant. Create structured output based on the prompt.
+
+Prompt: {{prompt}}
+
+Return a structured response with the required format.

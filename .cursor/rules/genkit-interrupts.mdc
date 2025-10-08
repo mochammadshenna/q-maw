@@ -1,0 +1,323 @@
+---
+globs: *.go
+description: Genkit interrupts patterns for human-in-the-loop and async processing in Q-MAW
+---
+
+# Genkit Interrupts for Q-MAW
+
+## Overview
+
+Interrupts are tools that pause LLM generation to return control to the application, enabling human-in-the-loop interactions, async processing, and workflow control for hotel management operations.
+
+## Interrupt Use Cases
+
+### Human-in-the-Loop
+
+- Guest confirmation for high-value bookings
+- Manager approval for special requests
+- Staff verification for sensitive operations
+- Guest preference clarification
+
+### Async Processing
+
+- Sending approval notifications to hotel staff
+- Triggering background reservation processes
+- Initiating payment processing workflows
+- Starting maintenance request workflows
+
+### Workflow Control
+
+- Marking booking tasks as complete
+- Pausing for external system integration
+- Waiting for third-party API responses
+- Managing multi-step guest service workflows
+
+## Manual Response Interrupts
+
+### Basic Interrupt Definition
+
+```go
+import (
+    "context"
+    "github.com/firebase/genkit/go/ai"
+    "github.com/firebase/genkit/go/genkit"
+)
+
+type QuestionInput struct {
+    Choices    []string `json:"choices" jsonschema:"description=the choices to display to the user"`
+    AllowOther bool     `json:"allowOther,omitempty" jsonschema:"description=when true, allow write-ins"`
+}
+
+func defineQuestionInterrupt(g *genkit.Genkit) *ai.Tool {
+    return genkit.DefineTool(
+        g,
+        "askQuestion",
+        "use this to ask the user a clarifying question",
+        func(ctx *ai.ToolContext, input QuestionInput) (string, error) {
+            return "", ctx.Interrupt(&ai.InterruptOptions{
+                Metadata: map[string]any{
+                    "question": input,
+                },
+            })
+        },
+    )
+}
+```
+
+### Hotel-Specific Interrupts
+
+```go
+// Guest confirmation for high-value bookings
+type BookingConfirmationInput struct {
+    RoomType      string  `json:"room_type" jsonschema:"description=type of room being booked"`
+    CheckIn       string  `json:"check_in" jsonschema:"description=check-in date"`
+    CheckOut      string  `json:"check_out" jsonschema:"description=check-out date"`
+    TotalAmount   float64 `json:"total_amount" jsonschema:"description=total booking amount"`
+    GuestName     string  `json:"guest_name" jsonschema:"description=guest name"`
+    SpecialRequests string `json:"special_requests,omitempty" jsonschema:"description=any special requests"`
+}
+
+func defineBookingConfirmationInterrupt(g *genkit.Genkit) *ai.Tool {
+    return genkit.DefineTool(
+        g,
+        "confirmBooking",
+        "confirm a high-value hotel booking with guest",
+        func(ctx *ai.ToolContext, input BookingConfirmationInput) (string, error) {
+            return "", ctx.Interrupt(&ai.InterruptOptions{
+                Metadata: map[string]any{
+                    "booking": input,
+                    "type": "booking_confirmation",
+                },
+            })
+        },
+    )
+}
+
+// Manager approval for special requests
+type ApprovalRequestInput struct {
+    RequestType   string `json:"request_type" jsonschema:"description=type of approval request"`
+    GuestID       string `json:"guest_id" jsonschema:"description=guest making the request"`
+    Description   string `json:"description" jsonschema:"description=description of the request"`
+    Urgency       string `json:"urgency" jsonschema:"description=urgency level"`
+    EstimatedCost float64 `json:"estimated_cost,omitempty" jsonschema:"description=estimated cost if applicable"`
+}
+
+func defineApprovalRequestInterrupt(g *genkit.Genkit) *ai.Tool {
+    return genkit.DefineTool(
+        g,
+        "requestApproval",
+        "request manager approval for special guest requests",
+        func(ctx *ai.ToolContext, input ApprovalRequestInput) (string, error) {
+            return "", ctx.Interrupt(&ai.InterruptOptions{
+                Metadata: map[string]any{
+                    "approval_request": input,
+                    "type": "manager_approval",
+                },
+            })
+        },
+    )
+}
+```
+
+## Using Interrupts in Flows
+
+### Basic Interrupt Usage
+
+```go
+func (f *FlowManager) BookingFlowWithConfirmation(ctx context.Context, g *genkit.Genkit, bookingReq BookingRequest) (*BookingResponse, error) {
+    confirmInterrupt := defineBookingConfirmationInterrupt(g)
+    
+    response, err := ai.Generate(ctx, g,
+        ai.WithPrompt(fmt.Sprintf("Process booking request for %s", bookingReq.GuestName)),
+        ai.WithTools(confirmInterrupt),
+        ai.WithSystemPrompt("Confirm high-value bookings with guests before processing"),
+    )
+    if err != nil {
+        return nil, fmt.Errorf("failed to generate booking response: %w", err)
+    }
+    
+    return f.handleBookingResponse(ctx, g, response, bookingReq)
+}
+```
+
+### Handling Interrupt Responses
+
+```go
+func (f *FlowManager) handleBookingResponse(ctx context.Context, g *genkit.Genkit, response *ai.GenerateResponse, bookingReq BookingRequest) (*BookingResponse, error) {
+    if response.FinishReason == "interrupted" {
+        fmt.Println("Booking process interrupted for confirmation")
+    }
+    
+    interrupts := response.Interrupts()
+    if len(interrupts) > 0 {
+        fmt.Printf("Found %d interrupts\n", len(interrupts))
+        
+        var answers []*ai.Part
+        for _, interrupt := range interrupts {
+            // Handle each interrupt based on type
+            switch interrupt.ToolRequest.Name {
+            case "confirmBooking":
+                answer := f.handleBookingConfirmation(interrupt)
+                answers = append(answers, answer)
+            case "requestApproval":
+                answer := f.handleApprovalRequest(interrupt)
+                answers = append(answers, answer)
+            }
+        }
+        
+        // Resume generation with responses
+        response, err := ai.Generate(ctx, g,
+            ai.WithMessages(response.Messages),
+            ai.WithToolResponses(answers...),
+        )
+        if err != nil {
+            return nil, fmt.Errorf("failed to resume generation: %w", err)
+        }
+        
+        return f.handleBookingResponse(ctx, g, response, bookingReq)
+    }
+    
+    // No more interrupts, return final response
+    return &BookingResponse{
+        Status: "confirmed",
+        Message: response.Text(),
+    }, nil
+}
+```
+
+## Restartable Interrupts
+
+### Payment Processing Example
+
+```go
+type PaymentInput struct {
+    Amount      float64 `json:"amount" jsonschema:"description=payment amount in dollars"`
+    Currency    string  `json:"currency" jsonschema:"description=currency code"`
+    GuestID     string  `json:"guest_id" jsonschema:"description=guest making payment"`
+    Description string  `json:"description" jsonschema:"description=payment description"`
+}
+
+func definePaymentInterrupt(g *genkit.Genkit) *ai.Tool {
+    return genkit.DefineTool(
+        g,
+        "processPayment",
+        "process payment for hotel services",
+        func(ctx *ai.ToolContext, input PaymentInput) (*PaymentResponse, error) {
+            // Check if payment was rejected
+            if ctx.Resumed != nil && ctx.Resumed["status"] == "REJECTED" {
+                return &PaymentResponse{
+                    Status:  "REJECTED",
+                    Message: "Payment was rejected by guest",
+                }, nil
+            }
+            
+            // Trigger interrupt for amounts > $500
+            if ctx.Resumed == nil && input.Amount > 500 {
+                return PaymentResponse{}, ctx.Interrupt(&ai.InterruptOptions{
+                    Metadata: map[string]any{
+                        "message": fmt.Sprintf("Please confirm payment of $%.2f", input.Amount),
+                        "amount":  input.Amount,
+                    },
+                })
+            }
+            
+            // Process payment
+            return f.processActualPayment(input)
+        },
+    )
+}
+```
+
+### Restarting Interrupted Tools
+
+```go
+func (f *FlowManager) handlePaymentInterrupt(ctx context.Context, g *genkit.Genkit, response *ai.GenerateResponse) (*PaymentResponse, error) {
+    for response.FinishReason == "interrupted" {
+        var confirmations []*ai.Part
+        
+        for _, interrupt := range response.Interrupts() {
+            if interrupt.ToolRequest.Name == "processPayment" {
+                // Get guest confirmation
+                confirmed := f.requestGuestConfirmation(interrupt)
+                
+                confirmation := &ai.Part{
+                    ToolResponse: &ai.ToolResponse{
+                        Name: "processPayment",
+                        Response: map[string]any{
+                            "status": confirmed,
+                        },
+                    },
+                }
+                confirmations = append(confirmations, confirmation)
+            }
+        }
+        
+        // Resume with confirmations
+        response, err := ai.Generate(ctx, g,
+            ai.WithMessages(response.Messages),
+            ai.WithToolResponses(confirmations...),
+        )
+        if err != nil {
+            return nil, fmt.Errorf("failed to resume payment processing: %w", err)
+        }
+    }
+    
+    return &PaymentResponse{
+        Status: "completed",
+        Message: response.Text(),
+    }, nil
+}
+```
+
+## Hotel Management Interrupt Patterns
+
+### Guest Service Workflows
+
+- **Room Service Requests**: Confirm special dietary requirements
+- **Concierge Services**: Verify external booking confirmations
+- **Maintenance Requests**: Get guest approval for room access
+- **Event Planning**: Confirm guest preferences and requirements
+
+### Operational Workflows
+
+- **Staff Scheduling**: Manager approval for overtime requests
+- **Inventory Management**: Confirm low-stock alerts
+- **Revenue Management**: Approve dynamic pricing changes
+- **Quality Assurance**: Staff confirmation for service standards
+
+### Integration Workflows
+
+- **Payment Processing**: Confirm high-value transactions
+- **External APIs**: Handle third-party service confirmations
+- **Notification Systems**: Confirm message delivery
+- **Backup Systems**: Verify data synchronization
+
+## Best Practices
+
+### Interrupt Design
+
+- Use descriptive tool names and clear input schemas
+- Include relevant metadata for context
+- Handle both approval and rejection scenarios
+- Implement proper error handling and timeouts
+
+### User Experience
+
+- Provide clear confirmation messages
+- Include relevant details for decision-making
+- Set appropriate timeout values
+- Offer alternative options when possible
+
+### Performance Considerations
+
+- Minimize interrupt frequency for better UX
+- Use interrupts only when necessary
+- Implement proper caching for repeated operations
+- Monitor interrupt response times
+
+### Security
+
+- Validate all interrupt inputs
+- Implement proper authorization checks
+- Log interrupt activities for audit
+- Protect sensitive information in metadata

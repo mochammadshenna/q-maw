@@ -1,0 +1,126 @@
+---
+globs: *_test.go,*.test.go
+description: Testing standards and patterns for Q-MAW
+---
+
+# Testing Standards for Q-MAW
+
+## Test Structure
+
+- Use table-driven tests for multiple scenarios
+- Include comprehensive test cases with edge cases
+- Test both success and failure scenarios
+- Use descriptive test names and descriptions
+
+## Unit Testing
+
+- Test individual functions and methods
+- Mock external dependencies
+- Validate input/output behavior
+- Test error handling and edge cases
+
+## Integration Testing
+
+- Test component interactions
+- Use test databases and services
+- Validate end-to-end workflows
+- Test API endpoints and responses
+
+## Hospitality Domain Testing
+
+- Test guest preference handling and room preferences
+- Validate menu recommendation logic and dietary restrictions
+- Test dietary restriction and allergy handling
+- Validate business rule enforcement for hotel operations
+- Test room booking and availability management
+- Validate facility reservation and pricing logic
+- Test guest review management and response systems
+- Validate event and offer management workflows
+- Test destination and attraction recommendation logic
+
+## Test Data
+
+- Use realistic hospitality industry data
+- Include various guest preference scenarios
+- Test with different menu item types
+- Validate nutritional and allergen information
+- Include hotel room and facility data
+- Test with different guest types and loyalty levels
+- Validate event and offer scenarios
+- Include destination and attraction data
+- Test with various booking and reservation scenarios
+
+## Example Test Structure
+
+```go
+func TestMenuService_RecommendMenu(t *testing.T) {
+    tests := []struct {
+        name        string
+        guestID     string
+        preferences GuestPreferences
+        expected    *MenuRecommendation
+        expectError bool
+    }{
+        {
+            name:    "successful recommendation",
+            guestID: "guest-123",
+            preferences: GuestPreferences{
+                DietaryRestrictions: []string{"vegetarian"},
+                Allergies:          []string{"nuts"},
+                CuisinePreferences: []string{"italian"},
+            },
+            expectError: false,
+        },
+        {
+            name:        "invalid guest ID",
+            guestID:     "",
+            preferences: GuestPreferences{},
+            expectError: true,
+        },
+    }
+    
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            // Setup
+            mockRepo := &MockMenuRepository{}
+            mockValidator := &MockMenuValidator{}
+            service := NewMenuService(mockRepo, mockValidator, nil, nil)
+            
+            // Execute
+            result, err := service.RecommendMenu(context.Background(), tt.guestID)
+            
+            // Assert
+            if tt.expectError {
+                assert.Error(t, err)
+                assert.Nil(t, result)
+            } else {
+                assert.NoError(t, err)
+                assert.NotNil(t, result)
+                assert.Equal(t, tt.guestID, result.GuestID)
+            }
+        })
+    }
+}
+```
+
+## Mock Patterns
+
+- Create mock implementations for external dependencies
+- Use interfaces for testability
+- Implement proper mock behavior and assertions
+- Test error scenarios and edge cases
+
+## Performance Testing
+
+- Test response times and performance metrics
+- Validate memory usage and optimization
+- Test concurrent operations and scalability
+- Monitor performance under load
+
+## Best Practices
+
+- Write tests before implementation (TDD)
+- Maintain high test coverage
+- Use descriptive test names and documentation
+- Keep tests simple and focused
+- Test business logic and domain rules

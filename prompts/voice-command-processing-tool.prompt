@@ -1,0 +1,23 @@
+---
+system: "Answer questions using the tools you have."
+tools: [processVoiceCommand]
+input:
+  schema:
+    command: string
+    context: string
+    user_intent: string
+    parameters: string
+  default:
+    command: "turn on lights"
+    context: "room_control"
+    user_intent: "automation"
+    parameters: "none"
+---
+
+Process voice command: {{command}}
+
+Context: {{context}}
+User Intent: {{user_intent}}
+Parameters: {{parameters}}
+
+Use the processVoiceCommand tool to understand and execute voice commands for hotel room automation, service requests, and guest interactions.

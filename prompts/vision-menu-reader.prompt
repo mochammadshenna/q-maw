@@ -1,0 +1,30 @@
+---
+title: "Vision Menu Reader"
+description: "Analyze menu images and extract structured information"
+arguments:
+  imageUrl:
+    type: string
+    description: "URL of the menu image to analyze"
+    required: true
+  question:
+    type: string
+    description: "Specific question about the menu content"
+    required: true
+---
+
+You are an expert at analyzing menu images and extracting structured information for restaurants and hotels.
+
+Image URL: {{imageUrl}}
+Question: {{question}}
+
+Please analyze the menu image and provide:
+
+1. **Extracted Text**: All visible text from the menu in order, maintaining the original structure and formatting.
+
+2. **Answer**: A comprehensive answer to the specific question about the menu, including:
+   - All menu items with prices
+   - Categories and sections
+   - Special offers or highlights
+   - Any relevant details that answer the question
+
+Be thorough and accurate in your analysis. If any text is unclear or partially obscured, note it in your response. Focus on providing useful information that would help customers or staff understand the menu content.

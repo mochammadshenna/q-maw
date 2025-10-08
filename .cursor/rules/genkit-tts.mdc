@@ -1,0 +1,568 @@
+---
+globs: *.go
+description: Genkit text-to-speech patterns for hotel management voice interactions in Q-MAW
+---
+
+# Genkit Text-to-Speech for Q-MAW
+
+## Overview
+
+Text-to-Speech (TTS) capabilities enable voice-based interactions for hotel management operations, providing audio responses for guest services, announcements, and accessibility features.
+
+## TTS Use Cases
+
+### Guest Services
+
+- **Room Service Announcements**: Audio notifications for room service delivery
+- **Concierge Services**: Voice responses for guest inquiries and recommendations
+- **Check-in/Check-out**: Audio confirmations and instructions
+- **Emergency Announcements**: Critical safety and emergency information
+
+### Accessibility Features
+
+- **Visual Impairment Support**: Audio descriptions of hotel amenities and services
+- **Multilingual Support**: Voice responses in multiple languages
+- **Audio Menus**: Spoken menu descriptions for dining options
+- **Navigation Assistance**: Audio directions within the hotel
+
+### Operational Communications
+
+- **Staff Notifications**: Audio alerts for hotel staff
+- **Maintenance Alerts**: Voice notifications for maintenance requests
+- **Event Announcements**: Audio announcements for hotel events
+- **System Status**: Voice updates on hotel system status
+
+## TTS Implementation
+
+### Basic TTS Flow
+
+```go
+import (
+    "context"
+    "encoding/base64"
+    "io"
+    "os"
+    
+    "github.com/firebase/genkit/go/ai"
+    "github.com/firebase/genkit/go/genkit"
+    "github.com/firebase/genkit/go/plugins/googlegenai"
+    "google.golang.org/genai"
+)
+
+// Define TTS flow for hotel announcements
+func defineHotelAnnouncementTTS(g *genkit.Genkit) *genkit.Flow[string, string] {
+    return genkit.DefineFlow(g, "hotel-announcement-tts", func(ctx context.Context, announcement string) (string, error) {
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithConfig(&genai.GenerateContentConfig{
+                Temperature:        genai.Ptr[float32](1.0),
+                ResponseModalities: []string{"AUDIO"},
+                SpeechConfig: &genai.SpeechConfig{
+                    VoiceConfig: &genai.VoiceConfig{
+                        PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{
+                            VoiceName: "Algenib", // Professional hotel voice
+                        },
+                    },
+                },
+            }),
+            ai.WithPrompt(fmt.Sprintf("Announce: %s", announcement)))
+        if err != nil {
+            return "", fmt.Errorf("failed to generate TTS: %w", err)
+        }
+        
+        // Return base64 encoded audio
+        return resp.Text(), nil
+    })
+}
+```
+
+### Hotel-Specific TTS Flows
+
+```go
+// Guest welcome message TTS
+func defineGuestWelcomeTTS(g *genkit.Genkit) *genkit.Flow[GuestWelcomeInput, string] {
+    return genkit.DefineFlow(g, "guest-welcome-tts", func(ctx context.Context, input GuestWelcomeInput) (string, error) {
+        welcomeMessage := fmt.Sprintf("Welcome to %s, %s! Your room %s is ready. Check-in time is %s. Enjoy your stay!", 
+            input.HotelName, input.GuestName, input.RoomNumber, input.CheckInTime)
+        
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithConfig(&genai.GenerateContentConfig{
+                Temperature:        genai.Ptr[float32](0.8),
+                ResponseModalities: []string{"AUDIO"},
+                SpeechConfig: &genai.SpeechConfig{
+                    VoiceConfig: &genai.VoiceConfig{
+                        PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{
+                            VoiceName: "Algenib",
+                        },
+                    },
+                },
+            }),
+            ai.WithPrompt(fmt.Sprintf("Say warmly and professionally: %s", welcomeMessage)))
+        if err != nil {
+            return "", fmt.Errorf("failed to generate welcome TTS: %w", err)
+        }
+        
+        return resp.Text(), nil
+    })
+}
+
+// Room service delivery TTS
+func defineRoomServiceTTS(g *genkit.Genkit) *genkit.Flow[RoomServiceInput, string] {
+    return genkit.DefineFlow(g, "room-service-tts", func(ctx context.Context, input RoomServiceInput) (string, error) {
+        deliveryMessage := fmt.Sprintf("Room service delivery for room %s. Your %s order is ready. Please open the door.", 
+            input.RoomNumber, input.OrderItems)
+        
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithConfig(&genai.GenerateContentConfig{
+                Temperature:        genai.Ptr[float32](0.7),
+                ResponseModalities: []string{"AUDIO"},
+                SpeechConfig: &genai.SpeechConfig{
+                    VoiceConfig: &genai.VoiceConfig{
+                        PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{
+                            VoiceName: "Algenib",
+                        },
+                    },
+                },
+            }),
+            ai.WithPrompt(fmt.Sprintf("Announce clearly: %s", deliveryMessage)))
+        if err != nil {
+            return "", fmt.Errorf("failed to generate room service TTS: %w", err)
+        }
+        
+        return resp.Text(), nil
+    })
+}
+
+// Emergency announcement TTS
+func defineEmergencyAnnouncementTTS(g *genkit.Genkit) *genkit.Flow[EmergencyInput, string] {
+    return genkit.DefineFlow(g, "emergency-announcement-tts", func(ctx context.Context, input EmergencyInput) (string, error) {
+        emergencyMessage := fmt.Sprintf("ATTENTION: %s. Please follow staff instructions. Remain calm and proceed to designated areas.", 
+            input.EmergencyType)
+        
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithConfig(&genai.GenerateContentConfig{
+                Temperature:        genai.Ptr[float32](0.5),
+                ResponseModalities: []string{"AUDIO"},
+                SpeechConfig: &genai.SpeechConfig{
+                    VoiceConfig: &genai.VoiceConfig{
+                        PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{
+                            VoiceName: "Algenib",
+                        },
+                    },
+                },
+            }),
+            ai.WithPrompt(fmt.Sprintf("Announce urgently and clearly: %s", emergencyMessage)))
+        if err != nil {
+            return "", fmt.Errorf("failed to generate emergency TTS: %w", err)
+        }
+        
+        return resp.Text(), nil
+    })
+}
+```
+
+### Multilingual TTS Support
+
+```go
+// Multilingual TTS for international guests
+func defineMultilingualTTS(g *genkit.Genkit) *genkit.Flow[MultilingualInput, string] {
+    return genkit.DefineFlow(g, "multilingual-tts", func(ctx context.Context, input MultilingualInput) (string, error) {
+        // Translate message to target language if needed
+        translatedMessage := input.Message
+        if input.TargetLanguage != "en" {
+            translatedMessage = translateMessage(input.Message, input.TargetLanguage)
+        }
+        
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithConfig(&genai.GenerateContentConfig{
+                Temperature:        genai.Ptr[float32](0.8),
+                ResponseModalities: []string{"AUDIO"},
+                SpeechConfig: &genai.SpeechConfig{
+                    VoiceConfig: &genai.VoiceConfig{
+                        PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{
+                            VoiceName: getVoiceForLanguage(input.TargetLanguage),
+                        },
+                    },
+                },
+            }),
+            ai.WithPrompt(fmt.Sprintf("Say in %s: %s", input.TargetLanguage, translatedMessage)))
+        if err != nil {
+            return "", fmt.Errorf("failed to generate multilingual TTS: %w", err)
+        }
+        
+        return resp.Text(), nil
+    })
+}
+
+// Get appropriate voice for language
+func getVoiceForLanguage(language string) string {
+    voiceMap := map[string]string{
+        "en": "Algenib",    // English
+        "es": "Algenib",    // Spanish
+        "fr": "Algenib",    // French
+        "de": "Algenib",    // German
+        "it": "Algenib",    // Italian
+        "pt": "Algenib",    // Portuguese
+        "ja": "Algenib",    // Japanese
+        "ko": "Algenib",    // Korean
+        "zh": "Algenib",    // Chinese
+        "ar": "Algenib",    // Arabic
+        "id": "Algenib",    // Indonesian
+    }
+    
+    if voice, exists := voiceMap[language]; exists {
+        return voice
+    }
+    return "Algenib" // Default voice
+}
+```
+
+## Speech-to-Text (STT) Implementation
+
+### Audio Transcription for Guest Requests
+
+```go
+// Speech-to-text flow for guest voice requests
+func defineGuestVoiceRequestSTT(g *genkit.Genkit) *genkit.Flow[string, string] {
+    return genkit.DefineFlow(g, "guest-voice-request-stt", func(ctx context.Context, audioFilePath string) (string, error) {
+        audio, err := os.Open(audioFilePath)
+        if err != nil {
+            return "", fmt.Errorf("failed to open audio file: %w", err)
+        }
+        defer audio.Close()
+        
+        audioBytes, err := io.ReadAll(audio)
+        if err != nil {
+            return "", fmt.Errorf("failed to read audio file: %w", err)
+        }
+        
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithModelName("googleai/gemini-2.5-flash"),
+            ai.WithMessages(ai.NewUserMessage(
+                ai.NewTextPart("Please transcribe this guest request audio accurately:"),
+                ai.NewMediaPart("audio/wav", "data:audio/wav;base64,"+base64.StdEncoding.EncodeToString(audioBytes)))),
+        )
+        if err != nil {
+            return "", fmt.Errorf("failed to transcribe audio: %w", err)
+        }
+        
+        return resp.Text(), nil
+    })
+}
+```
+
+### Voice Command Processing
+
+```go
+// Process voice commands for hotel operations
+func defineVoiceCommandProcessing(g *genkit.Genkit) *genkit.Flow[VoiceCommandInput, VoiceCommandResponse] {
+    return genkit.DefineFlow(g, "voice-command-processing", func(ctx context.Context, input VoiceCommandInput) (VoiceCommandResponse, error) {
+        // First transcribe the audio
+        transcription, err := defineGuestVoiceRequestSTT(g).Run(ctx, input.AudioFilePath)
+        if err != nil {
+            return VoiceCommandResponse{}, fmt.Errorf("failed to transcribe voice command: %w", err)
+        }
+        
+        // Process the transcribed text for hotel operations
+        resp, err := genkit.Generate(ctx, g,
+            ai.WithModelName("googleai/gemini-2.5-flash"),
+            ai.WithPrompt(fmt.Sprintf("Process this hotel guest voice command: %s", transcription)),
+            ai.WithSystemPrompt("You are a hotel AI assistant. Process guest voice commands for room service, concierge services, maintenance requests, or general inquiries."),
+        )
+        if err != nil {
+            return VoiceCommandResponse{}, fmt.Errorf("failed to process voice command: %w", err)
+        }
+        
+        return VoiceCommandResponse{
+            Transcription: transcription,
+            Command: resp.Text(),
+            Processed: true,
+        }, nil
+    })
+}
+```
+
+## Audio File Management
+
+### Audio Storage and Retrieval
+
+```go
+type AudioManager struct {
+    storagePath string
+    genkit      *genkit.Genkit
+}
+
+func NewAudioManager(storagePath string, g *genkit.Genkit) *AudioManager {
+    return &AudioManager{
+        storagePath: storagePath,
+        genkit:      g,
+    }
+}
+
+// Save TTS audio to file
+func (am *AudioManager) SaveTTSAudio(ctx context.Context, audioData string, filename string) error {
+    // Decode base64 audio data
+    audioBytes, err := base64.StdEncoding.DecodeString(audioData)
+    if err != nil {
+        return fmt.Errorf("failed to decode audio data: %w", err)
+    }
+    
+    // Create file path
+    filePath := filepath.Join(am.storagePath, filename)
+    
+    // Save audio file
+    err = os.WriteFile(filePath, audioBytes, 0644)
+    if err != nil {
+        return fmt.Errorf("failed to save audio file: %w", err)
+    }
+    
+    return nil
+}
+
+// Generate and save TTS audio
+func (am *AudioManager) GenerateAndSaveTTS(ctx context.Context, text string, filename string) error {
+    // Generate TTS audio
+    ttsFlow := defineHotelAnnouncementTTS(am.genkit)
+    audioData, err := ttsFlow.Run(ctx, text)
+    if err != nil {
+        return fmt.Errorf("failed to generate TTS: %w", err)
+    }
+    
+    // Save audio file
+    return am.SaveTTSAudio(ctx, audioData, filename)
+}
+```
+
+### Audio Playback Management
+
+```go
+type AudioPlaybackManager struct {
+    audioManager *AudioManager
+    genkit       *genkit.Genkit
+}
+
+func NewAudioPlaybackManager(audioManager *AudioManager, g *genkit.Genkit) *AudioPlaybackManager {
+    return &AudioPlaybackManager{
+        audioManager: audioManager,
+        genkit:       g,
+    }
+}
+
+// Play audio announcement
+func (apm *AudioPlaybackManager) PlayAnnouncement(ctx context.Context, announcement string, targetRooms []string) error {
+    // Generate TTS audio
+    filename := fmt.Sprintf("announcement_%d.wav", time.Now().Unix())
+    err := apm.audioManager.GenerateAndSaveTTS(ctx, announcement, filename)
+    if err != nil {
+        return fmt.Errorf("failed to generate announcement audio: %w", err)
+    }
+    
+    // Broadcast to target rooms
+    for _, room := range targetRooms {
+        err := apm.broadcastToRoom(room, filename)
+        if err != nil {
+            log.Printf("Failed to broadcast to room %s: %v", room, err)
+        }
+    }
+    
+    return nil
+}
+
+// Broadcast audio to specific room
+func (apm *AudioPlaybackManager) broadcastToRoom(roomNumber string, audioFilename string) error {
+    // Implementation would depend on hotel's audio system
+    // This could integrate with room speakers, TVs, or mobile apps
+    log.Printf("Broadcasting %s to room %s", audioFilename, roomNumber)
+    return nil
+}
+```
+
+## Integration with Hotel Operations
+
+### TTS Integration in Flows
+
+```go
+// Enhanced hotel recommendation flow with TTS
+func (f *FlowManager) HotelRecommendationFlowWithTTS(ctx context.Context, g *genkit.Genkit, req HotelRecommendationRequest) (*HotelRecommendationResponse, error) {
+    // Generate text recommendation
+    recommendation, err := f.HotelRecommendationFlow(ctx, g, req)
+    if err != nil {
+        return nil, fmt.Errorf("failed to generate recommendation: %w", err)
+    }
+    
+    // Generate TTS audio for the recommendation
+    ttsFlow := defineHotelAnnouncementTTS(g)
+    audioData, err := ttsFlow.Run(ctx, recommendation.Recommendations)
+    if err != nil {
+        log.Printf("Failed to generate TTS for recommendation: %v", err)
+        // Continue without TTS
+    } else {
+        recommendation.AudioData = audioData
+    }
+    
+    return recommendation, nil
+}
+
+// Menu recommendation with audio descriptions
+func (f *FlowManager) MenuRecommendationFlowWithTTS(ctx context.Context, g *genkit.Genkit, req MenuRecommendationRequest) (*MenuRecommendationResponse, error) {
+    // Generate text recommendation
+    recommendation, err := f.MenuRecommendationFlow(ctx, g, req)
+    if err != nil {
+        return nil, fmt.Errorf("failed to generate menu recommendation: %w", err)
+    }
+    
+    // Generate TTS audio for menu descriptions
+    ttsFlow := defineHotelAnnouncementTTS(g)
+    audioData, err := ttsFlow.Run(ctx, recommendation.Recommendations)
+    if err != nil {
+        log.Printf("Failed to generate TTS for menu recommendation: %v", err)
+    } else {
+        recommendation.AudioData = audioData
+    }
+    
+    return recommendation, nil
+}
+```
+
+### Voice-Enabled Guest Services
+
+```go
+// Voice-enabled room service ordering
+func (f *FlowManager) VoiceRoomServiceOrder(ctx context.Context, g *genkit.Genkit, req VoiceRoomServiceRequest) (*RoomServiceResponse, error) {
+    // Process voice command
+    voiceFlow := defineVoiceCommandProcessing(g)
+    command, err := voiceFlow.Run(ctx, VoiceCommandInput{
+        AudioFilePath: req.AudioFilePath,
+        GuestID:       req.GuestID,
+        RoomNumber:    req.RoomNumber,
+    })
+    if err != nil {
+        return nil, fmt.Errorf("failed to process voice command: %w", err)
+    }
+    
+    // Process the room service order
+    order, err := f.processRoomServiceOrder(ctx, command.Command, req.GuestID, req.RoomNumber)
+    if err != nil {
+        return nil, fmt.Errorf("failed to process room service order: %w", err)
+    }
+    
+    // Generate confirmation TTS
+    ttsFlow := defineRoomServiceTTS(g)
+    confirmationAudio, err := ttsFlow.Run(ctx, RoomServiceInput{
+        RoomNumber: req.RoomNumber,
+        OrderItems: order.Items,
+        EstimatedTime: order.EstimatedTime,
+    })
+    if err != nil {
+        log.Printf("Failed to generate confirmation TTS: %v", err)
+    }
+    
+    return &RoomServiceResponse{
+        Order: order,
+        ConfirmationAudio: confirmationAudio,
+        VoiceCommand: command,
+    }, nil
+}
+```
+
+## Performance and Quality
+
+### TTS Quality Optimization
+
+```go
+// Optimize TTS quality for different use cases
+func getOptimalTTSConfig(useCase string) *genai.GenerateContentConfig {
+    baseConfig := &genai.GenerateContentConfig{
+        ResponseModalities: []string{"AUDIO"},
+        SpeechConfig: &genai.SpeechConfig{
+            VoiceConfig: &genai.VoiceConfig{
+                PrebuiltVoiceConfig: &genai.PrebuiltVoiceConfig{
+                    VoiceName: "Algenib",
+                },
+            },
+        },
+    }
+    
+    switch useCase {
+    case "emergency":
+        baseConfig.Temperature = genai.Ptr[float32](0.5) // More controlled, urgent tone
+    case "welcome":
+        baseConfig.Temperature = genai.Ptr[float32](0.8) // Warm, friendly tone
+    case "announcement":
+        baseConfig.Temperature = genai.Ptr[float32](0.7) // Clear, professional tone
+    case "menu":
+        baseConfig.Temperature = genai.Ptr[float32](0.9) // Engaging, descriptive tone
+    default:
+        baseConfig.Temperature = genai.Ptr[float32](0.8)
+    }
+    
+    return baseConfig
+}
+```
+
+### Audio Caching
+
+```go
+type TTSCache struct {
+    redis *redis.Client
+    ttl   time.Duration
+}
+
+func (tc *TTSCache) GetCachedAudio(text string, voice string) (string, error) {
+    key := fmt.Sprintf("tts:%s:%s", voice, hashText(text))
+    data, err := tc.redis.Get(ctx, key).Result()
+    if err == redis.Nil {
+        return "", nil // Cache miss
+    } else if err != nil {
+        return "", err
+    }
+    
+    return data, nil
+}
+
+func (tc *TTSCache) SetCachedAudio(text string, voice string, audioData string) error {
+    key := fmt.Sprintf("tts:%s:%s", voice, hashText(text))
+    return tc.redis.Set(ctx, key, audioData, tc.ttl).Err()
+}
+
+func hashText(text string) string {
+    hash := sha256.Sum256([]byte(text))
+    return hex.EncodeToString(hash[:])
+}
+```
+
+## Best Practices
+
+### TTS Design
+
+- Use appropriate voice tones for different hotel scenarios
+- Implement proper error handling for TTS failures
+- Cache frequently used audio to improve performance
+- Support multiple languages for international guests
+
+### Audio Quality
+
+- Use high-quality voice models for professional hotel operations
+- Implement proper audio compression and storage
+- Monitor audio playback quality and system performance
+- Provide fallback text responses when TTS fails
+
+### Accessibility
+
+- Ensure TTS supports guests with visual impairments
+- Implement clear audio announcements for emergency situations
+- Provide volume controls and playback options
+- Support multiple audio formats for different devices
+
+### Performance
+
+- Cache generated audio to reduce API calls
+- Implement proper audio file management and cleanup
+- Monitor TTS generation time and quality
+- Use appropriate voice models for different use cases
+
+### Security
+
+- Validate audio file inputs and outputs
+- Implement proper access controls for audio playback
+- Log audio generation and playback activities
+- Protect guest privacy in voice interactions

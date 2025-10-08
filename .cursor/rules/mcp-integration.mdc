@@ -1,0 +1,99 @@
+---
+globs: *.go
+description: MCP (Model Context Protocol) integration patterns for Q-MAW
+---
+
+# MCP Integration Patterns for Q-MAW
+
+## Current Status
+
+**✅ FULLY IMPLEMENTED WITH AI AGENT PATTERN** - MCP integration is complete with 11 tools operational and AI Agent Pattern capabilities.
+
+## MCP Server Implementation
+
+- Use `mcp.NewMCPServer` for server setup
+- Define tools with `genkit.DefineTool`
+- Implement proper error handling and validation
+- Apply business logic through tool execution
+
+## MCP Client Implementation
+
+- Use `mcp.NewMCPHost` for multiple server management
+- Use `mcp.NewGenkitMCPClient` for single server connections
+- Implement proper connection management
+- Handle tool discovery and execution
+
+## Tool Definition
+
+- Wrap existing Genkit flows as MCP tools
+- Implement proper input/output handling
+- Apply validation and error handling
+- Use descriptive tool names and descriptions
+
+## Connection Management
+
+- Handle STDIO and SSE transport types
+- Implement proper connection lifecycle
+- Apply timeout and retry logic
+- Handle connection failures gracefully
+
+## Example MCP Server Setup
+
+```go
+func setupMCPTools(g *genkit.Genkit) {
+    genkit.DefineTool(g, "menu-generate", &genkit.ToolConfig{
+        Description: "Generate menu recommendations based on guest preferences",
+        InputSchema: MenuQuestionInput{},
+        OutputSchema: MenuItem{},
+    }, func(ctx context.Context, input map[string]interface{}) (map[string]interface{}, error) {
+        // Tool implementation
+    })
+}
+```
+
+## Example MCP Client Usage
+
+```go
+func (m *MCPManager) GetTools(ctx context.Context) ([]ai.Tool, error) {
+    tools, err := m.host.GetActiveTools(ctx, g)
+    if err != nil {
+        return nil, fmt.Errorf("failed to get active tools: %w", err)
+    }
+    return tools, nil
+}
+```
+
+## Transport Types
+
+- **STDIO**: Standard input/output for local connections
+- **SSE**: Server-Sent Events for web-based connections
+- Configure appropriate transport based on use case
+- Handle transport-specific error scenarios
+
+## Error Handling
+
+- Implement proper MCP protocol error responses
+- Handle connection failures and timeouts
+- Apply retry logic for transient failures
+- Log errors with proper context
+
+## Tool Discovery
+
+- List available tools from connected servers
+- Handle tool metadata and descriptions
+- Implement tool filtering and selection
+- Apply proper tool validation
+
+## Performance Considerations
+
+- Implement connection pooling
+- Apply proper timeout configurations
+- Monitor connection health and performance
+- Optimize tool execution and response times
+
+## Security
+
+- Validate tool inputs and outputs
+- Apply proper authentication and authorization
+- Handle sensitive data appropriately
+- Implement secure communication protocols

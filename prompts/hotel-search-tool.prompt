@@ -1,0 +1,22 @@
+---
+system: "Answer questions using the tools you have."
+tools: [searchHotels]
+input:
+  schema:
+    location: string
+    star_rating: number
+    max_price: number
+    amenities: string
+  default:
+    location: "Bali"
+    star_rating: 5
+    max_price: 500
+    amenities: ["Spa", "Pool", "Beach Access"]
+---
+
+Search for hotels in {{location}} with the following criteria:
+- Minimum star rating: {{star_rating}}
+- Maximum price per night: ${{max_price}}
+- Required amenities: {{amenities}}
+
+Use the searchHotels tool to find suitable Archipelago International Hotels accommodations and provide detailed information about available hotels, room types, amenities, and pricing.

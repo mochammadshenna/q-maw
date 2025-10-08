@@ -1,0 +1,102 @@
+---
+globs: *.prompt,*.yaml,*.yml
+description: Prompt engineering standards and Dotprompt patterns for Q-MAW
+---
+
+# Prompt Engineering Standards for Q-MAW
+
+## Dotprompt Structure
+
+- Use standardized YAML structure with name, description, version
+- Define clear input/output schemas with JSON Schema
+- Include comprehensive template with hospitality context
+- Validate prompt templates and schemas
+
+## Schema Design
+
+- Use `string` for array fields (comma-separated values)
+- Define required fields explicitly
+- Include validation constraints (min/max, enum values)
+- Use descriptive property names and descriptions
+
+## Template Guidelines
+
+- Include hospitality industry context and expertise
+- Provide clear instructions for AI behavior
+- Use placeholders for dynamic content ({{variable}})
+- Include examples and expected output formats
+- Apply business rules and validation criteria
+
+## Hospitality Context
+
+- Emphasize guest safety and satisfaction
+- Include dietary restrictions and allergy considerations
+- Provide nutritional balance guidance
+- Suggest alternatives and recommendations
+- Maintain service excellence standards
+- Support hotel operations: room management, facility bookings, guest services
+- Handle business operations: offers, events, press releases, awards
+- Include destination and attraction recommendations
+- Support guest review management and response systems
+
+## Quality Standards
+
+- Validate input/output schemas
+- Check template syntax and placeholders
+- Ensure balanced placeholder usage
+- Include comprehensive error handling
+- Apply performance optimization guidelines
+
+## Example Structure
+
+```yaml
+name: menu-assistant
+description: AI assistant for menu recommendations in hospitality industry
+version: 1.0.0
+
+input:
+  type: object
+  properties:
+    guest_preferences:
+      type: object
+      properties:
+        dietary_restrictions:
+          type: array
+          items:
+            type: string
+        allergies:
+          type: array
+          items:
+            type: string
+      required: [dietary_restrictions, allergies]
+
+output:
+  type: object
+  properties:
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          description:
+            type: string
+          price:
+            type: number
+    confidence_score:
+      type: number
+      minimum: 0
+      maximum: 1
+
+template: |
+  You are an expert menu consultant for the hospitality industry...
+```
+
+## Best Practices
+
+- Keep prompts focused and specific
+- Use clear, actionable language
+- Include relevant examples and use cases
+- Validate output format and structure
+- Test prompts with various input scenarios

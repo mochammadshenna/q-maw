@@ -1,0 +1,93 @@
+---
+globs: *.md,*.go
+description: Documentation standards and best practices for Q-MAW
+---
+
+# Documentation Standards for Q-MAW
+
+## Code Documentation
+
+- Use comprehensive Go doc comments for all exported functions and types
+- Include parameter descriptions and return value explanations
+- Provide usage examples and implementation notes
+- Document error conditions and handling
+
+## API Documentation
+
+- Use Swagger/OpenAPI specifications
+- Include request/response examples
+- Document error scenarios and status codes
+- Provide clear usage instructions and integration guides
+
+## README Standards
+
+- Include clear project overview and purpose
+- Provide setup and installation instructions
+- Include usage examples and API documentation
+- Maintain up-to-date project information
+
+## Architecture Documentation
+
+- Document system architecture and component relationships
+- Include data flow diagrams and system interactions
+- Provide deployment and configuration guides
+- Maintain architecture decision records (ADRs)
+
+## Example Code Documentation
+
+```go
+// MenuService provides business logic for menu operations in the hospitality industry.
+// It handles menu recommendations, validation, and business rules specific to hotel management.
+type MenuService struct {
+    repository MenuRepository
+    validator  MenuValidator
+    cache      MenuCache
+    logger     Logger
+}
+
+// RecommendMenu generates personalized menu recommendations for guests based on their preferences,
+// dietary restrictions, and allergies. It applies hospitality industry best practices for
+// guest satisfaction and safety.
+//
+// Parameters:
+//   - ctx: Context for request cancellation and timeout
+//   - guestID: Unique identifier for the guest
+//
+// Returns:
+//   - *MenuRecommendation: Personalized menu recommendations
+//   - error: Any error that occurred during recommendation generation
+//
+// Example:
+//   recommendation, err := service.RecommendMenu(ctx, "guest-123")
+//   if err != nil {
+//       return fmt.Errorf("failed to recommend menu: %w", err)
+//   }
+func (s *MenuService) RecommendMenu(ctx context.Context, guestID string) (*MenuRecommendation, error) {
+    // Implementation
+}
+```
+
+## Markdown Standards
+
+- Use consistent heading hierarchy and structure
+- Include table of contents for long documents
+- Use code blocks with proper language specification
+- Include diagrams and visual aids where appropriate
+
+## Documentation Structure
+
+- **README.md**: Main project documentation
+- **DEVELOPMENT-STANDARDS.md**: Code quality and development guidelines
+- **API-USAGE-GUIDE.md**: Comprehensive API usage documentation
+- **GENKIT-UI-TESTING-GUIDE.md**: Testing and development workflow
+- **MCP-SERVER-USAGE-GUIDE.md**: MCP server implementation and usage
+
+## Best Practices
+
+- Keep documentation up-to-date with code changes
+- Use clear, concise language and proper grammar
+- Include practical examples and use cases
+- Provide troubleshooting guides and common issues
+- Maintain consistent formatting and style
+- Include relevant links and references
+- Use diagrams and visual aids for complex concepts

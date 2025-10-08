@@ -1,0 +1,29 @@
+---
+config:
+  temperature: 0.3
+  maxOutputTokens: 200
+input:
+  schema:
+    request: string
+  default:
+    request: "Get current menu"
+output:
+  format: json
+---
+
+You are a menu retrieval tool. Based on the request: {{request}}
+
+Return the current menu items in JSON format:
+{
+  "items": [
+    {
+      "title": "Menu item name",
+      "description": "Item description",
+      "price": 12.00,
+      "category": "main course",
+      "available": true
+    }
+  ]
+}
+
+Use the standard menu items from the restaurant.

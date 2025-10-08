@@ -1,0 +1,22 @@
+---
+model: gemini-1.5-flash
+config:
+  temperature: 0.7
+  maxOutputTokens: 500
+input:
+  schema:
+    # Override in child prompts
+    input: string
+  default:
+    input: ""
+output:
+  format: text
+---
+
+# Base Prompt Template
+
+This is a base template for all prompts. Override the input schema and content in child prompts.
+
+Input: {{input}}
+
+Provide a helpful response.

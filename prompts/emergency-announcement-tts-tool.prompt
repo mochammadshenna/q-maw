@@ -1,0 +1,23 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateEmergencyAnnouncement]
+input:
+  schema:
+    message: string
+    urgency_level: string
+    language: string
+    voice_type: string
+  default:
+    message: "Emergency announcement required"
+    urgency_level: "high"
+    language: "en"
+    voice_type: "authoritative"
+---
+
+Generate an emergency announcement: {{message}}
+
+Urgency Level: {{urgency_level}}
+Language: {{language}}
+Voice Type: {{voice_type}}
+
+Use the generateEmergencyAnnouncement tool to create a professional emergency announcement with appropriate tone, urgency, and multilingual support for hotel guests.

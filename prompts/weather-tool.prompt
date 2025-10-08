@@ -1,0 +1,11 @@
+---
+system: "Answer questions using the tools you have."
+tools: [getWeather]
+input:
+  schema:
+    location: string
+  default:
+    location: "Jakarta"
+---
+
+What is the weather in {{location}}? Use the getWeather tool to get current weather conditions and provide a detailed response including temperature, conditions, humidity, and wind speed.

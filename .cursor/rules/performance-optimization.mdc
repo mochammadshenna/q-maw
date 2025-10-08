@@ -1,0 +1,106 @@
+---
+globs: *.go
+description: Performance optimization patterns and best practices for Q-MAW
+---
+
+# Performance Optimization Standards for Q-MAW
+
+## Response Time Standards
+
+- **API Endpoints**: < 2 seconds for hospitality operations
+- **Menu Recommendations**: < 1 second for guest interactions
+- **Vector Search**: < 500ms for menu item retrieval
+- **Streaming Responses**: Real-time for responsive UX
+
+## Memory Management
+
+- Use efficient data structures and algorithms
+- Implement proper garbage collection patterns
+- Apply memory pooling for frequent allocations
+- Monitor memory usage and optimize accordingly
+
+## Concurrency Patterns
+
+- Use worker pools for controlled concurrency
+- Implement semaphores for resource limiting
+- Apply proper synchronization and locking
+- Handle concurrent access to shared resources
+
+## Caching Strategies
+
+- Implement intelligent caching for frequently accessed data
+- Use Redis for distributed caching
+- Apply cache invalidation and expiration
+- Monitor cache hit rates and performance
+
+## Example Performance Optimization
+
+```go
+func (s *MenuService) ProcessMultipleRecommendations(ctx context.Context, guestIDs []string) (map[string]*MenuRecommendation, error) {
+    results := make(map[string]*MenuRecommendation)
+    mu := sync.Mutex{}
+    
+    // Use worker pool for controlled concurrency
+    semaphore := make(chan struct{}, 10) // Limit to 10 concurrent operations
+    
+    var wg sync.WaitGroup
+    for _, guestID := range guestIDs {
+        wg.Add(1)
+        go func(id string) {
+            defer wg.Done()
+            
+            semaphore <- struct{}{} // Acquire semaphore
+            defer func() { <-semaphore }() // Release semaphore
+            
+            recommendation, err := s.RecommendMenu(ctx, id)
+            if err != nil {
+                s.logger.Error("failed to recommend menu", "guest_id", id, "error", err)
+                return
+            }
+            
+            mu.Lock()
+            results[id] = recommendation
+            mu.Unlock()
+        }(guestID)
+    }
+    
+    wg.Wait()
+    return results, nil
+}
+```
+
+## Database Optimization
+
+- Use proper indexing for menu search
+- Implement connection pooling
+- Apply query optimization and caching
+- Monitor database performance metrics
+
+## Vector Store Optimization
+
+- Use efficient embedding models
+- Implement proper indexing strategies
+- Apply similarity search optimization
+- Monitor vector store performance
+
+## Streaming Implementation
+
+- Use Server-Sent Events for real-time responses
+- Implement proper streaming error handling
+- Apply backpressure and flow control
+- Monitor streaming performance and reliability
+
+## Monitoring and Metrics
+
+- Track response times and performance metrics
+- Monitor memory usage and CPU utilization
+- Apply alerting for performance degradation
+- Use profiling tools for optimization
+
+## Best Practices
+
+- Profile code before optimization
+- Measure performance improvements
+- Apply optimization incrementally
+- Document performance characteristics
+- Test performance under load

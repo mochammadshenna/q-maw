@@ -1,0 +1,23 @@
+---
+system: "Answer questions using the tools you have."
+tools: [processVoiceRequest]
+input:
+  schema:
+    audio_url: string
+    language: string
+    request_type: string
+    context: string
+  default:
+    audio_url: ""
+    language: "en"
+    request_type: "general"
+    context: "hotel_service"
+---
+
+Process voice request from audio: {{audio_url}}
+
+Language: {{language}}
+Request Type: {{request_type}}
+Context: {{context}}
+
+Use the processVoiceRequest tool to transcribe and understand guest voice requests, extract intent, and provide appropriate responses for hotel services.

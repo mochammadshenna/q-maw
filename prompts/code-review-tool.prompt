@@ -1,0 +1,21 @@
+---
+system: "Answer questions using the tools you have."
+tools: [reviewCode]
+input:
+  schema:
+    code: string
+    language: string
+    framework: string
+    standards: string
+  default:
+    code: ""
+    language: "typescript"
+    framework: "vue"
+    standards: "vue-standards"
+---
+
+Review this {{language}} code for {{framework}} framework: {{code}}
+
+Apply these standards: {{standards}}
+
+Use the reviewCode tool to perform a comprehensive code analysis and provide detailed feedback including score, issues, suggestions, compliance status, and improvement recommendations.

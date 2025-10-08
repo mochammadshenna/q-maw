@@ -1,0 +1,17 @@
+---
+system: "Answer questions using the tools you have."
+tools: [analyzeImage]
+input:
+  schema:
+    image_url: string
+    question: string
+  default:
+    image_url: ""
+    question: "What do you see in this image?"
+---
+
+Analyze this image: {{image_url}}
+
+Question: {{question}}
+
+Use the analyzeImage tool to perform computer vision analysis and provide detailed information about detected strings, colors, extracted text, confidence levels, and a comprehensive description of the image content.

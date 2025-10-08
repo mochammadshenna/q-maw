@@ -1,0 +1,17 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateProjectStructure]
+input:
+  schema:
+    project_type: string
+    language: string
+    framework: string
+  default:
+    project_type: "web-app"
+    language: "typescript"
+    framework: "vue"
+---
+
+Generate a {{project_type}} project structure for {{language}} using {{framework}} framework.
+
+Use the generateProjectStructure tool to create a complete project structure including files, commands, documentation, dependencies, and configuration files with best practices.

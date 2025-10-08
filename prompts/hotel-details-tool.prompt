@@ -1,0 +1,13 @@
+---
+system: "Answer questions using the tools you have."
+tools: [getHotelDetails]
+input:
+  schema:
+    hotel_id: string
+  default:
+    hotel_id: "archipelago-001"
+---
+
+Get detailed information about hotel with ID: {{hotel_id}}
+
+Use the getHotelDetails tool to retrieve comprehensive information about the specific Archipelago International Hotel including room types, restaurants, amenities, services, contact information, and all available details.

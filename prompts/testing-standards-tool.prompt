@@ -1,0 +1,13 @@
+---
+system: "Answer questions using the tools you have."
+tools: [validateTestingStandards]
+input:
+  schema:
+    project_path: string
+  default:
+    project_path: "./"
+---
+
+Validate testing standards for project at: {{project_path}}
+
+Use the validateTestingStandards tool to perform comprehensive testing validation including unit tests, integration tests, E2E tests, coverage analysis, and provide detailed metrics and recommendations for improving test quality.

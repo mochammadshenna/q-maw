@@ -1,0 +1,26 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateHotelAnnouncement]
+input:
+  schema:
+    announcement_type: string
+    message: string
+    target_areas: string
+    language: string
+    voice_type: string
+  default:
+    announcement_type: "general"
+    message: "Hotel announcement"
+    target_areas: ["lobby", "restaurant", "pool"]
+    language: "en"
+    voice_type: "professional"
+---
+
+Generate a hotel announcement: {{message}}
+
+Announcement Type: {{announcement_type}}
+Target Areas: {{target_areas}}
+Language: {{language}}
+Voice Type: {{voice_type}}
+
+Use the generateHotelAnnouncement tool to create professional hotel announcements for specific areas with appropriate tone and multilingual support.

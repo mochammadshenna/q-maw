@@ -1,0 +1,65 @@
+---
+globs: *.go
+description: Go coding standards and best practices for Q-MAW
+---
+
+# Go Coding Standards for Q-MAW
+
+## Naming Conventions
+
+- **Functions**: Use verb-based names (e.g., `GenerateMenuRecommendation`, `ValidateMenuRequest`)
+- **Variables**: Use descriptive names (e.g., `guestPreferences`, `menuItems`)
+- **Types**: Use PascalCase (e.g., `MenuRecommendation`, `GuestPreferences`)
+- **Constants**: Use PascalCase for exported, camelCase for unexported
+- **Packages**: Use lowercase, single-word names
+
+## Code Quality Standards
+
+- Follow **SOLID principles**
+- Implement **clean architecture** with clear separation of concerns
+- Use **dependency injection** through constructors
+- Apply **single responsibility principle** to functions and structs
+- Implement proper **error handling** with context and wrapping
+
+## Hospitality Industry Focus
+
+- Use domain-specific types for hotel management (Hotel, HotelRoom, Guest, etc.)
+- Implement business logic for guest interactions and booking management
+- Include validation for dietary restrictions, allergies, and room preferences
+- Handle hotel operations: rooms, meeting rooms, ballrooms, facilities
+- Manage guest services: reviews, offers, events, press releases
+- Maintain clean code structure without "hotel" prefixes in core functions
+- Support destination management and local attraction recommendations
+
+## Error Handling
+
+```go
+// ✅ Good: Specific error types with context
+type MenuGenerationError struct {
+    Operation string
+    Reason    string
+    Err       error
+}
+
+func (e *MenuGenerationError) Error() string {
+    return fmt.Sprintf("menu generation failed during %s: %s - %v", e.Operation, e.Reason, e.Err)
+}
+
+// ✅ Good: Error wrapping with context
+if err != nil {
+    return fmt.Errorf("failed to generate menu recommendation for guest %s: %w", guestID, err)
+}
+```
+
+## Interface Design
+
+- Keep interfaces small and focused
+- Use descriptive interface names ending with -er (e.g., `MenuValidator`, `MenuRepository`)
+- Implement interfaces implicitly
+
+## Performance Considerations
+
+- Use efficient data structures and algorithms
+- Implement proper memory management
+- Use concurrency patterns (worker pools, semaphores)
+- Apply caching strategies for performance optimization

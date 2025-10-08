@@ -1,0 +1,505 @@
+---
+globs: *.go
+description: Genkit RAG patterns with pgvector for hotel information retrieval in Q-MAW
+---
+
+# Genkit RAG Implementation for Q-MAW
+
+## Overview
+
+Retrieval-Augmented Generation (RAG) enables context-aware responses by retrieving relevant information from vector stores. Q-MAW uses pgvector for storing and retrieving hotel information, guest preferences, and service data.
+
+## Supported Retrievers and Embedders
+
+### Embedders
+
+- **Google AI Embedders**: `text-embedding-004`, `text-embedding-3-small`, `text-embedding-3-large`
+- **Configuration**: Use `googlegenai.GoogleAIEmbedder` with appropriate model names
+- **Vector Dimensions**: 768 for text-embedding-004, 1536 for text-embedding-3 models
+
+### Vector Stores
+
+- **pgvector**: PostgreSQL with vector extension for hotel data
+- **Local Vector Store**: For development and testing
+- **Cloud Vector Stores**: Pinecone, Chroma, LanceDB for production scaling
+
+## pgvector Implementation
+
+### Database Setup
+
+```go
+// From internal/database/database.go
+type Database struct {
+    db        *sql.DB
+    genkit    *genkit.Genkit
+    embedder  ai.Embedder
+    retriever ai.Retriever
+    config    *config.DatabaseConfig
+}
+
+func (d *Database) defineRetriever() (ai.Retriever, error) {
+    retOpts := &ai.RetrieverOptions{
+        ConfigSchema: nil,
+        Label:        "pgVector",
+        Supports: &ai.RetrieverSupports{
+            Media: false,
+        },
+    }
+
+    f := func(ctx context.Context, req *ai.RetrieverRequest) (*ai.RetrieverResponse, error) {
+        // Generate embeddings for query
+        eres, err := genkit.Embed(ctx, d.genkit,
+            ai.WithEmbedder(d.embedder),
+            ai.WithDocs(req.Query))
+        if err != nil {
+            return nil, err
+        }
+
+        // Query pgvector for similar embeddings
+        rows, err := d.db.QueryContext(ctx, `
+            SELECT episode_id, season_number, chunk as content
+            FROM embeddings
+            WHERE show_id = $1
+            ORDER BY embedding <#> $2
+            LIMIT $3`,
+            req.Options, pgv.NewVector(eres.Embeddings[0].Embedding), d.config.MaxResults)
+        if err != nil {
+            return nil, err
+        }
+        defer rows.Close()
+
+        // Build response with retrieved documents
+        res := &ai.RetrieverResponse{}
+        for rows.Next() {
+            var eid, sn int
+            var content string
+            if err := rows.Scan(&eid, &sn, &content); err != nil {
+                return nil, err
+            }
+            meta := map[string]any{
+                "episode_id":    eid,
+                "season_number": sn,
+            }
+            doc := &ai.Document{
+                Content:  []*ai.Part{ai.NewTextPart(content)},
+                Metadata: meta,
+            }
+            res.Documents = append(res.Documents, doc)
+        }
+        return res, nil
+    }
+
+    return genkit.DefineRetriever(d.genkit, api.NewName("pgvector", "hotel_data"), retOpts, f), nil
+}
+```
+
+### Hotel-Specific RAG Implementation
+
+```go
+// Hotel information retriever
+type HotelRetriever struct {
+    db       *sql.DB
+    embedder ai.Embedder
+    genkit   *genkit.Genkit
+}
+
+func (hr *HotelRetriever) DefineHotelRetriever() (ai.Retriever, error) {
+    retOpts := &ai.RetrieverOptions{
+        ConfigSchema: nil,
+        Label:        "Hotel Information",
+        Supports: &ai.RetrieverSupports{
+            Media: false,
+        },
+    }
+
+    f := func(ctx context.Context, req *ai.RetrieverRequest) (*ai.RetrieverResponse, error) {
+        // Generate embeddings for hotel query
+        eres, err := genkit.Embed(ctx, hr.genkit,
+            ai.WithEmbedder(hr.embedder),
+            ai.WithDocs(req.Query))
+        if err != nil {
+            return nil, err
+        }
+
+        // Query hotel information from pgvector
+        rows, err := hr.db.QueryContext(ctx, `
+            SELECT hotel_id, room_type, amenities, description, price_range
+            FROM hotel_embeddings
+            WHERE city = $1
+            ORDER BY embedding <#> $2
+            LIMIT $3`,
+            req.Options, pgv.NewVector(eres.Embeddings[0].Embedding), 10)
+        if err != nil {
+            return nil, err
+        }
+        defer rows.Close()
+
+        res := &ai.RetrieverResponse{}
+        for rows.Next() {
+            var hotelID, roomType, amenities, description, priceRange string
+            if err := rows.Scan(&hotelID, &roomType, &amenities, &description, &priceRange); err != nil {
+                return nil, err
+            }
+            
+            meta := map[string]any{
+                "hotel_id":    hotelID,
+                "room_type":   roomType,
+                "amenities":   amenities,
+                "price_range": priceRange,
+            }
+            
+            doc := &ai.Document{
+                Content:  []*ai.Part{ai.NewTextPart(description)},
+                Metadata: meta,
+            }
+            res.Documents = append(res.Documents, doc)
+        }
+        return res, nil
+    }
+
+    return genkit.DefineRetriever(hr.genkit, api.NewName("pgvector", "hotel_info"), retOpts, f), nil
+}
+```
+
+## Custom Retrievers for Hotel Operations
+
+### Guest Preference Retriever
+
+```go
+type GuestPreferenceRetriever struct {
+    db       *sql.DB
+    embedder ai.Embedder
+    genkit   *genkit.Genkit
+}
+
+func (gpr *GuestPreferenceRetriever) DefineGuestPreferenceRetriever() (ai.Retriever, error) {
+    retOpts := &ai.RetrieverOptions{
+        ConfigSchema: nil,
+        Label:        "Guest Preferences",
+        Supports: &ai.RetrieverSupports{
+            Media: false,
+        },
+    }
+
+    f := func(ctx context.Context, req *ai.RetrieverRequest) (*ai.RetrieverResponse, error) {
+        // Extract guest ID from options
+        guestID, ok := req.Options.(string)
+        if !ok {
+            return nil, fmt.Errorf("guest ID required in options")
+        }
+
+        // Generate embeddings for preference query
+        eres, err := genkit.Embed(ctx, gpr.genkit,
+            ai.WithEmbedder(gpr.embedder),
+            ai.WithDocs(req.Query))
+        if err != nil {
+            return nil, err
+        }
+
+        // Query guest preferences from pgvector
+        rows, err := gpr.db.QueryContext(ctx, `
+            SELECT preference_type, preference_value, importance_score
+            FROM guest_preference_embeddings
+            WHERE guest_id = $1
+            ORDER BY embedding <#> $2
+            LIMIT $3`,
+            guestID, pgv.NewVector(eres.Embeddings[0].Embedding), 5)
+        if err != nil {
+            return nil, err
+        }
+        defer rows.Close()
+
+        res := &ai.RetrieverResponse{}
+        for rows.Next() {
+            var prefType, prefValue string
+            var importance float64
+            if err := rows.Scan(&prefType, &prefValue, &importance); err != nil {
+                return nil, err
+            }
+            
+            meta := map[string]any{
+                "preference_type":  prefType,
+                "preference_value": prefValue,
+                "importance_score": importance,
+            }
+            
+            doc := &ai.Document{
+                Content:  []*ai.Part{ai.NewTextPart(prefValue)},
+                Metadata: meta,
+            }
+            res.Documents = append(res.Documents, doc)
+        }
+        return res, nil
+    }
+
+    return genkit.DefineRetriever(gpr.genkit, api.NewName("pgvector", "guest_preferences"), retOpts, f), nil
+}
+```
+
+### Menu and Dining Retriever
+
+```go
+type MenuRetriever struct {
+    db       *sql.DB
+    embedder ai.Embedder
+    genkit   *genkit.Genkit
+}
+
+func (mr *MenuRetriever) DefineMenuRetriever() (ai.Retriever, error) {
+    retOpts := &ai.RetrieverOptions{
+        ConfigSchema: nil,
+        Label:        "Menu and Dining",
+        Supports: &ai.RetrieverSupports{
+            Media: false,
+        },
+    }
+
+    f := func(ctx context.Context, req *ai.RetrieverRequest) (*ai.RetrieverResponse, error) {
+        // Generate embeddings for menu query
+        eres, err := genkit.Embed(ctx, mr.genkit,
+            ai.WithEmbedder(mr.embedder),
+            ai.WithDocs(req.Query))
+        if err != nil {
+            return nil, err
+        }
+
+        // Query menu items from pgvector
+        rows, err := mr.db.QueryContext(ctx, `
+            SELECT item_id, name, description, category, ingredients, allergens, price
+            FROM menu_embeddings
+            WHERE availability = 'available'
+            ORDER BY embedding <#> $1
+            LIMIT $2`,
+            pgv.NewVector(eres.Embeddings[0].Embedding), 10)
+        if err != nil {
+            return nil, err
+        }
+        defer rows.Close()
+
+        res := &ai.RetrieverResponse{}
+        for rows.Next() {
+            var itemID, name, description, category, ingredients, allergens string
+            var price float64
+            if err := rows.Scan(&itemID, &name, &description, &category, &ingredients, &allergens, &price); err != nil {
+                return nil, err
+            }
+            
+            meta := map[string]any{
+                "item_id":    itemID,
+                "name":       name,
+                "category":   category,
+                "ingredients": ingredients,
+                "allergens":  allergens,
+                "price":      price,
+            }
+            
+            doc := &ai.Document{
+                Content:  []*ai.Part{ai.NewTextPart(description)},
+                Metadata: meta,
+            }
+            res.Documents = append(res.Documents, doc)
+        }
+        return res, nil
+    }
+
+    return genkit.DefineRetriever(mr.genkit, api.NewName("pgvector", "menu_items"), retOpts, f), nil
+}
+```
+
+## RAG Integration in Flows
+
+### Hotel Recommendation Flow
+
+```go
+func (f *FlowManager) HotelRecommendationFlow(ctx context.Context, g *genkit.Genkit, req HotelRecommendationRequest) (*HotelRecommendationResponse, error) {
+    // Retrieve relevant hotel information
+    hotelRetriever := f.getHotelRetriever()
+    
+    response, err := ai.Generate(ctx, g,
+        ai.WithPrompt(fmt.Sprintf("Recommend hotels for guest: %s", req.GuestID)),
+        ai.WithRetriever(hotelRetriever),
+        ai.WithConfig(req.City),
+        ai.WithSystemPrompt("You are a hotel concierge providing personalized recommendations based on guest preferences and hotel information."),
+    )
+    if err != nil {
+        return nil, fmt.Errorf("failed to generate hotel recommendations: %w", err)
+    }
+    
+    return &HotelRecommendationResponse{
+        Recommendations: response.Text(),
+        Sources: f.extractSources(response),
+    }, nil
+}
+```
+
+### Menu Recommendation with RAG
+
+```go
+func (f *FlowManager) MenuRecommendationFlow(ctx context.Context, g *genkit.Genkit, req MenuRecommendationRequest) (*MenuRecommendationResponse, error) {
+    // Retrieve guest preferences and menu items
+    guestRetriever := f.getGuestPreferenceRetriever()
+    menuRetriever := f.getMenuRetriever()
+    
+    response, err := ai.Generate(ctx, g,
+        ai.WithPrompt(fmt.Sprintf("Recommend menu items for guest: %s", req.GuestID)),
+        ai.WithRetriever(guestRetriever, menuRetriever),
+        ai.WithConfig(req.GuestID),
+        ai.WithSystemPrompt("You are a restaurant manager providing personalized menu recommendations based on guest dietary restrictions, allergies, and preferences."),
+    )
+    if err != nil {
+        return nil, fmt.Errorf("failed to generate menu recommendations: %w", err)
+    }
+    
+    return &MenuRecommendationResponse{
+        Recommendations: response.Text(),
+        Sources: f.extractSources(response),
+    }, nil
+}
+```
+
+## Document Indexing and Management
+
+### Indexing Hotel Information
+
+```go
+func (d *Database) IndexHotelInformation(ctx context.Context, hotels []Hotel) error {
+    var docs []*ai.Document
+    
+    for _, hotel := range hotels {
+        // Create document with hotel information
+        content := fmt.Sprintf("Hotel: %s, Location: %s, %s, Amenities: %s, Description: %s", 
+            hotel.Name, hotel.Address, hotel.City, strings.Join(hotel.Amenities, ", "), hotel.Description)
+        
+        doc := &ai.Document{
+            Content: []*ai.Part{ai.NewTextPart(content)},
+            Metadata: map[string]any{
+                "hotel_id":    hotel.ID,
+                "name":        hotel.Name,
+                "city":        hotel.City,
+                "country":     hotel.Country,
+                "amenities":   hotel.Amenities,
+                "price_range": hotel.PriceRange,
+            },
+        }
+        docs = append(docs, doc)
+    }
+    
+    return d.IndexDocuments(ctx, docs)
+}
+```
+
+### Indexing Guest Preferences
+
+```go
+func (d *Database) IndexGuestPreferences(ctx context.Context, preferences []GuestPreference) error {
+    var docs []*ai.Document
+    
+    for _, pref := range preferences {
+        content := fmt.Sprintf("Guest preference: %s - %s (Importance: %.2f)", 
+            pref.Type, pref.Value, pref.Importance)
+        
+        doc := &ai.Document{
+            Content: []*ai.Part{ai.NewTextPart(content)},
+            Metadata: map[string]any{
+                "guest_id":         pref.GuestID,
+                "preference_type":  pref.Type,
+                "preference_value": pref.Value,
+                "importance_score": pref.Importance,
+            },
+        }
+        docs = append(docs, doc)
+    }
+    
+    return d.IndexDocuments(ctx, docs)
+}
+```
+
+## Performance Optimization
+
+### Caching Strategies
+
+```go
+type RAGCache struct {
+    redis *redis.Client
+    ttl   time.Duration
+}
+
+func (rc *RAGCache) GetCachedResponse(query string, guestID string) (*ai.RetrieverResponse, error) {
+    key := fmt.Sprintf("rag:query:%s:guest:%s", query, guestID)
+    data, err := rc.redis.Get(ctx, key).Result()
+    if err == redis.Nil {
+        return nil, nil // Cache miss
+    } else if err != nil {
+        return nil, err
+    }
+    
+    var response ai.RetrieverResponse
+    if err := json.Unmarshal([]byte(data), &response); err != nil {
+        return nil, err
+    }
+    
+    return &response, nil
+}
+
+func (rc *RAGCache) SetCachedResponse(query string, guestID string, response *ai.RetrieverResponse) error {
+    key := fmt.Sprintf("rag:query:%s:guest:%s", query, guestID)
+    data, err := json.Marshal(response)
+    if err != nil {
+        return err
+    }
+    
+    return rc.redis.Set(ctx, key, data, rc.ttl).Err()
+}
+```
+
+### Batch Processing
+
+```go
+func (d *Database) BatchIndexDocuments(ctx context.Context, docs []*ai.Document) error {
+    // Process documents in batches for efficiency
+    batchSize := 100
+    for i := 0; i < len(docs); i += batchSize {
+        end := i + batchSize
+        if end > len(docs) {
+            end = len(docs)
+        }
+        
+        batch := docs[i:end]
+        if err := d.IndexDocuments(ctx, batch); err != nil {
+            return fmt.Errorf("failed to index batch %d-%d: %w", i, end, err)
+        }
+    }
+    
+    return nil
+}
+```
+
+## Best Practices
+
+### RAG Design
+
+- Use appropriate embedding models for your domain
+- Implement proper document chunking strategies
+- Include relevant metadata for filtering and context
+- Monitor retrieval quality and performance
+
+### Hotel-Specific Considerations
+
+- Index guest preferences with importance scores
+- Include location-based filtering for recommendations
+- Implement real-time availability checking
+- Handle seasonal and promotional content
+
+### Performance
+
+- Use connection pooling for database operations
+- Implement caching for frequently accessed data
+- Monitor query performance and optimization
+- Apply proper indexing strategies
+
+### Security
+
+- Validate all inputs and outputs
+- Implement proper access controls
+- Protect sensitive guest information
+- Log retrieval activities for audit

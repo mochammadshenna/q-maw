@@ -1,0 +1,35 @@
+---
+alwaysApply: true
+description: Q-MAW project structure and architecture guidelines
+---
+
+# Q-MAW Project Structure Guide
+
+## Overview
+
+Q-MAW is an AI-powered menu management system for the **Hospitality Industry** (Hotel Management) with **Developer Optimization** focus.
+
+## Project Structure
+
+- **Entry Point**: [cmd/main.go](mdc:cmd/main.go) - Main application entry point
+- **Configuration**: [internal/config/config.go](mdc:internal/config/config.go) - Centralized configuration management
+- **Server**: [internal/server/server.go](mdc:internal/server/server.go) - Gin-based HTTP server
+- **Flows**: [internal/flows/](mdc:internal/flows/) - AI flow implementations
+- **Types**: [internal/types/types.go](mdc:internal/types/types.go) - Common data structures
+- **Prompts**: [prompts/](mdc:prompts/) - Dotprompt files for AI interactions
+- **MCP**: [internal/mcp/](mdc:internal/mcp/) - MCP client/server implementation
+
+## Key Files
+
+- [README.md](mdc:README.md) - Main documentation
+- [DEVELOPMENT-STANDARDS.md](mdc:DEVELOPMENT-STANDARDS.md) - Code quality standards
+- [Makefile](mdc:Makefile) - Build and development automation
+- [go.mod](mdc:go.mod) - Go module dependencies
+
+## Architecture Principles
+
+- **Layered Architecture**: Clear separation of concerns
+- **Dependency Injection**: Constructor-based dependency injection
+- **Clean Code**: SOLID principles and clean architecture
+- **Hospitality Focus**: Domain-specific types and business logic
+- **Developer Optimization**: Performance, maintainability, and code quality

@@ -1,0 +1,26 @@
+---
+system: "Answer questions using the tools you have."
+tools: [searchMenuItems]
+input:
+  schema:
+    query: string
+    hotel_id: string
+    cuisine: string
+    max_price: number
+    dietary_restrictions: string
+  default:
+    query: "pizza"
+    hotel_id: ""
+    cuisine: ""
+    max_price: 50
+    dietary_restrictions: []
+---
+
+Search for menu items with query: "{{query}}"
+
+{% if hotel_id %}Hotel ID: {{hotel_id}}{% endif %}
+{% if cuisine %}Cuisine type: {{cuisine}}{% endif %}
+{% if max_price %}Maximum price: ${{max_price}}{% endif %}
+{% if dietary_restrictions %}Dietary restrictions: {{dietary_restrictions}}{% endif %}
+
+Use the searchMenuItems tool to find menu items across Archipelago International Hotels that match the search criteria and provide detailed information about each item including pricing, ingredients, allergens, and dietary information.

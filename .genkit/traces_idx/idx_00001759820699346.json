@@ -1,0 +1,12 @@
+{"id":"4c1722d937ba091a335f4d10909c7574","type":"tool","start":1759820834898.3628,"name":"getWeather","end":1759820834899.425,"status":0}
+{"id":"934396f3d5ec06cd09bdfda8888b3b0d","type":"tool","start":1759820844119.419,"name":"getWeather","end":1759820844119.5107,"status":0}
+{"id":"764478d4edbe3dff57e9f65ad1f28b51","type":"tool","start":1759820870702.904,"name":"reviewCode","end":1759820870703.1433,"status":0}
+{"id":"dd95989e0eb3e3eedcbee3b89ea76878","type":"tool","start":1759820903817.6692,"name":"getMenuItems","end":1759820903819.6147,"status":0}
+{"id":"304637b638d0a3a3417c9fbcf87ea168","type":"tool","start":1759820922999.5251,"name":"getMenuItems","end":1759820923000.2544,"status":0}
+{"id":"b1475384978130a06a3f90b530d206ca","type":"UNKNOWN","start":1759822654360.597,"name":"HTTP GET","end":1759822654555.3577,"status":0}
+{"id":"ceed8c52116dfac4d571f5010fe3b652","type":"UNKNOWN","start":1759822654570.45,"name":"HTTP GET","end":1759822654656.5745,"status":0}
+{"id":"74b990bcdd8e7d9972e085bfa34e088a","type":"embedder","start":1759822664790.931,"name":"googleai/embedding-001","end":1759822664883.6006,"status":1}
+{"id":"4b908bbaec3fbe8b21aee7c63f9ce030","type":"UNKNOWN","start":1759824615547.798,"name":"HTTP GET","end":1759824615825.705,"status":0}
+{"id":"38ea4fc26c158e0cae140b02008e866d","type":"UNKNOWN","start":1759824615843.036,"name":"HTTP GET","end":1759824616063.8408,"status":0}
+{"id":"048d8a48572dc125f92ba43cff5cb2cf","type":"embedder","start":1759824623809.091,"name":"googleai/embedding-001","end":1759824623905.7266,"status":1}
+{"id":"8c2cce360468f883a1f8f894f265c424","type":"retriever","start":1759824638004.4978,"name":"pgvector/shows","end":1759824638569.2031,"status":0}

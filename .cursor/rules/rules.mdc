@@ -1,0 +1,62 @@
+---
+alwaysApply: true
+---
+# ✅ Task: Interactive Task Loop with User Feedback
+
+1. **Always Run `.cursor/userinput.py` Check if exists** inside `.cursor`.
+
+   * If it doesn't exist, create it with the following content:
+
+     ```python
+     # userinput.py
+     user_input = input("prompt: ")
+     ```
+
+2. **Main Workflow**:
+
+   * Perform your assigned tasks.
+
+   * Run:
+
+     ```bash
+     python userinput.py
+     ```
+
+   * The terminal should be opened in the chat window itself.
+
+   * Read the user's input.
+
+   * Based on the input, perform the next set of tasks.
+
+   * Repeat the process.
+
+3. **Exit Condition**:
+
+   * If the user enters `"stop"` when prompted, exit the loop and terminate the process.
+
+## 🎉 Current Implementation Status
+
+**✅ AI AGENT PATTERN FULLY IMPLEMENTED** - Q-MAW now includes:
+
+- ✅ **Complete AI Agent Pattern** with session management, chat history, and context memory
+- ✅ **Database Schema** with users, sessions, chats, messages, context_memory, and api_keys tables
+- ✅ **Service Layer** with session management, chat management, AI agent service, and API key management
+- ✅ **HTTP Server Integration** with all AI agent API endpoints (`/ai-agent/*`)
+- ✅ **MCP Server** with 11 tools including AI agent capabilities
+- ✅ **Authentication System** with API key-based authentication
+- ✅ **Hybrid Architecture** supporting both MCP (STDIO) and HTTP (SSE) protocols
+
+### Build Status
+```bash
+✅ go build ./cmd/main.go        # HTTP Server - SUCCESS
+✅ go build ./cmd/mcp-server/    # MCP Server - SUCCESS
+✅ All components operational    # No errors
+```
+
+### Key Features
+- **Session Management**: Track user sessions across interactions
+- **Chat History**: Maintain conversation context and history
+- **Context Memory**: Long-term AI memory and context storage
+- **User Preferences**: Store and retrieve user-specific settings
+- **API Key Authentication**: Secure API access with key management
+- **Context-Aware AI**: AI maintains state, memory, and context across interactions

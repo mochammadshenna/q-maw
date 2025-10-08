@@ -1,0 +1,23 @@
+---
+system: "Answer questions using the tools you have."
+tools: [validateVueStandards]
+input:
+  schema:
+    project_path: string
+    vue_version: string
+    framework: string
+    standards_type: string
+  default:
+    project_path: "./"
+    vue_version: "3"
+    framework: "nuxt"
+    standards_type: "comprehensive"
+---
+
+Validate Vue project standards for: {{project_path}}
+
+Vue Version: {{vue_version}}
+Framework: {{framework}}
+Standards Type: {{standards_type}}
+
+Use the validateVueStandards tool to analyze Vue.js projects for code quality, performance, accessibility, and best practices compliance with detailed recommendations.

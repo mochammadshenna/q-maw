@@ -1,0 +1,47 @@
+{
+    "servers": [
+        {
+            "name": "ai-tools-service",
+            "type": "sse",
+            "command": "curl",
+            "args": [
+                "-X",
+                "POST",
+                "https://ai-tools.example.com/mcp"
+            ],
+            "env": {
+                "API_KEY": "prod_api_key_here"
+            },
+            "enabled": true,
+            "timeout": 120,
+            "retry_attempts": 5,
+            "priority": 1,
+            "url": "https://ai-tools.example.com/mcp"
+        },
+        {
+            "name": "data-processing-service",
+            "type": "sse",
+            "command": "curl",
+            "args": [
+                "-X",
+                "POST",
+                "https://data.example.com/mcp"
+            ],
+            "env": {
+                "API_KEY": "data_api_key_here"
+            },
+            "enabled": true,
+            "timeout": 180,
+            "retry_attempts": 3,
+            "priority": 2,
+            "url": "https://data.example.com/mcp"
+        }
+    ],
+    "global": {
+        "max_concurrent_connections": 20,
+        "connection_pool_size": 10,
+        "health_check_interval": 60,
+        "circuit_breaker_threshold": 5,
+        "circuit_breaker_timeout": 300
+    }
+}

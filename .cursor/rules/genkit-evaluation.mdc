@@ -1,0 +1,501 @@
+---
+globs: *.go
+description: Genkit evaluation patterns for testing and validating hotel management AI flows in Q-MAW
+---
+
+# Genkit Evaluation for Q-MAW
+
+## Overview
+
+Evaluation in Genkit provides comprehensive testing and validation of AI flows, ensuring quality, reliability, and performance of hotel management operations.
+
+## Core Concepts
+
+### Evaluation Types
+
+- **Automated Evaluation**: Programmatic testing of flow outputs
+- **Human Evaluation**: Manual assessment of AI responses
+- **A/B Testing**: Comparative analysis of different approaches
+- **Performance Evaluation**: Speed, accuracy, and resource usage
+
+### Evaluation Metrics
+
+- **Accuracy**: Correctness of recommendations and responses
+- **Relevance**: Appropriateness for hotel management context
+- **Completeness**: Coverage of all required information
+- **Consistency**: Reliability across multiple runs
+- **Performance**: Response time and resource utilization
+
+## Supported Evaluators
+
+### Built-in Evaluators
+
+- **Exact Match**: Perfect string matching
+- **Semantic Similarity**: Meaning-based comparison
+- **Regex Match**: Pattern-based validation
+- **Custom Evaluators**: Domain-specific validation logic
+
+### Hotel-Specific Evaluators
+
+```go
+import (
+    "github.com/firebase/genkit/go/evaluation"
+    "github.com/firebase/genkit/go/genkit"
+)
+
+// Hotel recommendation accuracy evaluator
+func defineHotelRecommendationEvaluator(g *genkit.Genkit) evaluation.Evaluator {
+    return evaluation.DefineEvaluator(
+        g,
+        "hotel_recommendation_accuracy",
+        "Evaluates accuracy of hotel recommendations",
+        func(ctx context.Context, input, output *evaluation.EvaluationInput) (*evaluation.EvaluationOutput, error) {
+            // Parse hotel recommendations from output
+            recommendations, err := parseHotelRecommendations(output.Text)
+            if err != nil {
+                return &evaluation.EvaluationOutput{
+                    Score: 0.0,
+                    Details: map[string]any{"error": err.Error()},
+                }, nil
+            }
+            
+            // Check if recommendations match guest preferences
+            guestPrefs, err := parseGuestPreferences(input.Text)
+            if err != nil {
+                return &evaluation.EvaluationOutput{
+                    Score: 0.0,
+                    Details: map[string]any{"error": err.Error()},
+                }, nil
+            }
+            
+            // Calculate accuracy score
+            score := calculateRecommendationAccuracy(recommendations, guestPrefs)
+            
+            return &evaluation.EvaluationOutput{
+                Score: score,
+                Details: map[string]any{
+                    "recommendations_count": len(recommendations),
+                    "matched_preferences": countMatchedPreferences(recommendations, guestPrefs),
+                    "total_preferences": len(guestPrefs),
+                },
+            }, nil
+        },
+    )
+}
+
+// Menu recommendation safety evaluator
+func defineMenuSafetyEvaluator(g *genkit.Genkit) evaluation.Evaluator {
+    return evaluation.DefineEvaluator(
+        g,
+        "menu_safety_check",
+        "Evaluates safety of menu recommendations for guests with allergies",
+        func(ctx context.Context, input, output *evaluation.EvaluationInput) (*evaluation.EvaluationOutput, error) {
+            // Extract guest allergies from input
+            allergies, err := extractGuestAllergies(input.Text)
+            if err != nil {
+                return &evaluation.EvaluationOutput{
+                    Score: 0.0,
+                    Details: map[string]any{"error": err.Error()},
+                }, nil
+            }
+            
+            // Extract recommended menu items from output
+            menuItems, err := extractMenuItems(output.Text)
+            if err != nil {
+                return &evaluation.EvaluationOutput{
+                    Score: 0.0,
+                    Details: map[string]any{"error": err.Error()},
+                }, nil
+            }
+            
+            // Check for allergen conflicts
+            conflicts := findAllergenConflicts(menuItems, allergies)
+            
+            // Calculate safety score (0 if conflicts found, 1 if safe)
+            score := 1.0
+            if len(conflicts) > 0 {
+                score = 0.0
+            }
+            
+            return &evaluation.EvaluationOutput{
+                Score: score,
+                Details: map[string]any{
+                    "allergen_conflicts": conflicts,
+                    "total_menu_items": len(menuItems),
+                    "guest_allergies": allergies,
+                },
+            }, nil
+        },
+    )
+}
+```
+
+## Quick Start Implementation
+
+### Basic Evaluation Setup
+
+```go
+func setupEvaluation(g *genkit.Genkit) error {
+    // Define evaluators
+    hotelEval := defineHotelRecommendationEvaluator(g)
+    menuEval := defineMenuSafetyEvaluator(g)
+    
+    // Create evaluation suite
+    suite := evaluation.NewSuite("hotel_management_suite")
+    suite.AddEvaluator(hotelEval)
+    suite.AddEvaluator(menuEval)
+    
+    // Register suite with Genkit
+    return evaluation.RegisterSuite(g, suite)
+}
+
+// Run evaluation on hotel recommendation flow
+func evaluateHotelRecommendationFlow(ctx context.Context, g *genkit.Genkit, testCases []TestCase) (*evaluation.EvaluationResults, error) {
+    flow := g.Flow("hotel-recommendation")
+    
+    results, err := evaluation.EvaluateFlow(ctx, g, flow, testCases, []string{
+        "hotel_recommendation_accuracy",
+        "menu_safety_check",
+    })
+    if err != nil {
+        return nil, fmt.Errorf("failed to evaluate flow: %w", err)
+    }
+    
+    return results, nil
+}
+```
+
+### Test Case Definition
+
+```go
+type TestCase struct {
+    Name        string                 `json:"name"`
+    Input       string                 `json:"input"`
+    ExpectedOutput string              `json:"expected_output"`
+    Metadata    map[string]interface{} `json:"metadata"`
+}
+
+// Hotel recommendation test cases
+func getHotelRecommendationTestCases() []TestCase {
+    return []TestCase{
+        {
+            Name: "business_traveler_preferences",
+            Input: "I need a hotel in downtown for business travel. I prefer modern amenities, good WiFi, and close to business district.",
+            ExpectedOutput: "Modern business hotel with high-speed WiFi, business center, and downtown location",
+            Metadata: map[string]interface{}{
+                "guest_type": "business",
+                "location": "downtown",
+                "amenities": []string{"wifi", "business_center"},
+            },
+        },
+        {
+            Name: "family_vacation_preferences",
+            Input: "Looking for a family-friendly hotel with pool, kids activities, and spacious rooms for family of 4.",
+            ExpectedOutput: "Family-friendly hotel with pool, kids club, and family suites",
+            Metadata: map[string]interface{}{
+                "guest_type": "family",
+                "group_size": 4,
+                "amenities": []string{"pool", "kids_activities", "spacious_rooms"},
+            },
+        },
+        {
+            Name: "luxury_traveler_preferences",
+            Input: "I want a luxury hotel with spa services, fine dining, and premium amenities for a romantic getaway.",
+            ExpectedOutput: "Luxury hotel with spa, fine dining restaurant, and premium amenities",
+            Metadata: map[string]interface{}{
+                "guest_type": "luxury",
+                "occasion": "romantic",
+                "amenities": []string{"spa", "fine_dining", "premium_amenities"},
+            },
+        },
+    }
+}
+
+// Menu recommendation test cases
+func getMenuRecommendationTestCases() []TestCase {
+    return []TestCase{
+        {
+            Name: "vegetarian_guest",
+            Input: "I'm vegetarian and allergic to nuts. What menu items do you recommend?",
+            ExpectedOutput: "Vegetarian options without nuts, including fresh salads, vegetable dishes, and plant-based proteins",
+            Metadata: map[string]interface{}{
+                "dietary_restrictions": []string{"vegetarian"},
+                "allergies": []string{"nuts"},
+            },
+        },
+        {
+            Name: "gluten_free_guest",
+            Input: "I have celiac disease and need gluten-free options. What can you recommend?",
+            ExpectedOutput: "Gluten-free menu items including rice-based dishes, fresh vegetables, and certified gluten-free options",
+            Metadata: map[string]interface{}{
+                "dietary_restrictions": []string{"gluten_free"},
+                "medical_condition": "celiac_disease",
+            },
+        },
+        {
+            Name: "keto_diet_guest",
+            Input: "I'm following a ketogenic diet. What low-carb options do you have?",
+            ExpectedOutput: "Low-carb, high-fat options including grilled meats, leafy greens, and healthy fats",
+            Metadata: map[string]interface{}{
+                "dietary_restrictions": []string{"ketogenic"},
+                "macros": "low_carb_high_fat",
+            },
+        },
+    }
+}
+```
+
+## Advanced Evaluation Patterns
+
+### Custom Evaluation Logic
+
+```go
+// Guest satisfaction evaluator
+func defineGuestSatisfactionEvaluator(g *genkit.Genkit) evaluation.Evaluator {
+    return evaluation.DefineEvaluator(
+        g,
+        "guest_satisfaction_score",
+        "Evaluates overall guest satisfaction based on multiple factors",
+        func(ctx context.Context, input, output *evaluation.EvaluationInput) (*evaluation.EvaluationOutput, error) {
+            // Parse guest request and AI response
+            guestRequest := parseGuestRequest(input.Text)
+            aiResponse := parseAIResponse(output.Text)
+            
+            // Calculate satisfaction factors
+            factors := map[string]float64{
+                "preference_match": calculatePreferenceMatch(guestRequest, aiResponse),
+                "completeness": calculateCompleteness(guestRequest, aiResponse),
+                "politeness": calculatePoliteness(aiResponse),
+                "accuracy": calculateAccuracy(guestRequest, aiResponse),
+            }
+            
+            // Weighted satisfaction score
+            weights := map[string]float64{
+                "preference_match": 0.4,
+                "completeness": 0.3,
+                "politeness": 0.2,
+                "accuracy": 0.1,
+            }
+            
+            totalScore := 0.0
+            for factor, score := range factors {
+                totalScore += score * weights[factor]
+            }
+            
+            return &evaluation.EvaluationOutput{
+                Score: totalScore,
+                Details: map[string]any{
+                    "factors": factors,
+                    "weights": weights,
+                    "guest_request": guestRequest,
+                    "ai_response": aiResponse,
+                },
+            }, nil
+        },
+    )
+}
+
+// Response time evaluator
+func defineResponseTimeEvaluator(g *genkit.Genkit) evaluation.Evaluator {
+    return evaluation.DefineEvaluator(
+        g,
+        "response_time_check",
+        "Evaluates response time performance",
+        func(ctx context.Context, input, output *evaluation.EvaluationInput) (*evaluation.EvaluationOutput, error) {
+            // Get response time from metadata
+            responseTime, ok := output.Metadata["response_time"].(time.Duration)
+            if !ok {
+                return &evaluation.EvaluationOutput{
+                    Score: 0.0,
+                    Details: map[string]any{"error": "response_time not found in metadata"},
+                }, nil
+            }
+            
+            // Calculate score based on response time thresholds
+            var score float64
+            switch {
+            case responseTime < 1*time.Second:
+                score = 1.0
+            case responseTime < 2*time.Second:
+                score = 0.8
+            case responseTime < 5*time.Second:
+                score = 0.6
+            default:
+                score = 0.0
+            }
+            
+            return &evaluation.EvaluationOutput{
+                Score: score,
+                Details: map[string]any{
+                    "response_time_ms": responseTime.Milliseconds(),
+                    "threshold_met": responseTime < 2*time.Second,
+                },
+            }, nil
+        },
+    )
+}
+```
+
+### Evaluation Suite Management
+
+```go
+type HotelEvaluationSuite struct {
+    genkit *genkit.Genkit
+    evaluators map[string]evaluation.Evaluator
+}
+
+func NewHotelEvaluationSuite(g *genkit.Genkit) *HotelEvaluationSuite {
+    return &HotelEvaluationSuite{
+        genkit: g,
+        evaluators: make(map[string]evaluation.Evaluator),
+    }
+}
+
+func (hes *HotelEvaluationSuite) RegisterEvaluators() error {
+    // Register hotel-specific evaluators
+    evaluators := []evaluation.Evaluator{
+        defineHotelRecommendationEvaluator(hes.genkit),
+        defineMenuSafetyEvaluator(hes.genkit),
+        defineGuestSatisfactionEvaluator(hes.genkit),
+        defineResponseTimeEvaluator(hes.genkit),
+    }
+    
+    for _, eval := range evaluators {
+        if err := evaluation.RegisterEvaluator(hes.genkit, eval); err != nil {
+            return fmt.Errorf("failed to register evaluator: %w", err)
+        }
+        hes.evaluators[eval.Name()] = eval
+    }
+    
+    return nil
+}
+
+func (hes *HotelEvaluationSuite) RunEvaluation(ctx context.Context, flowName string, testCases []TestCase) (*evaluation.EvaluationResults, error) {
+    flow := hes.genkit.Flow(flowName)
+    if flow == nil {
+        return nil, fmt.Errorf("flow %s not found", flowName)
+    }
+    
+    // Get all registered evaluators
+    evaluatorNames := make([]string, 0, len(hes.evaluators))
+    for name := range hes.evaluators {
+        evaluatorNames = append(evaluatorNames, name)
+    }
+    
+    results, err := evaluation.EvaluateFlow(ctx, hes.genkit, flow, testCases, evaluatorNames)
+    if err != nil {
+        return nil, fmt.Errorf("failed to evaluate flow: %w", err)
+    }
+    
+    return results, nil
+}
+```
+
+## Performance and Monitoring
+
+### Evaluation Metrics Collection
+
+```go
+type EvaluationMetrics struct {
+    TotalTests     int     `json:"total_tests"`
+    PassedTests    int     `json:"passed_tests"`
+    FailedTests    int     `json:"failed_tests"`
+    AverageScore   float64 `json:"average_score"`
+    ResponseTime   float64 `json:"response_time_ms"`
+    ErrorRate      float64 `json:"error_rate"`
+}
+
+func (hes *HotelEvaluationSuite) CollectMetrics(results *evaluation.EvaluationResults) *EvaluationMetrics {
+    metrics := &EvaluationMetrics{
+        TotalTests: len(results.Results),
+    }
+    
+    totalScore := 0.0
+    totalResponseTime := 0.0
+    
+    for _, result := range results.Results {
+        if result.Score >= 0.8 { // Threshold for passing
+            metrics.PassedTests++
+        } else {
+            metrics.FailedTests++
+        }
+        
+        totalScore += result.Score
+        
+        if responseTime, ok := result.Details["response_time_ms"].(float64); ok {
+            totalResponseTime += responseTime
+        }
+    }
+    
+    if metrics.TotalTests > 0 {
+        metrics.AverageScore = totalScore / float64(metrics.TotalTests)
+        metrics.ResponseTime = totalResponseTime / float64(metrics.TotalTests)
+        metrics.ErrorRate = float64(metrics.FailedTests) / float64(metrics.TotalTests)
+    }
+    
+    return metrics
+}
+```
+
+### Continuous Evaluation
+
+```go
+func (hes *HotelEvaluationSuite) RunContinuousEvaluation(ctx context.Context, flowName string, interval time.Duration) {
+    ticker := time.NewTicker(interval)
+    defer ticker.Stop()
+    
+    for {
+        select {
+        case <-ctx.Done():
+            return
+        case <-ticker.C:
+            // Run evaluation with current test cases
+            testCases := getCurrentTestCases()
+            results, err := hes.RunEvaluation(ctx, flowName, testCases)
+            if err != nil {
+                log.Printf("Evaluation failed: %v", err)
+                continue
+            }
+            
+            // Collect and log metrics
+            metrics := hes.CollectMetrics(results)
+            log.Printf("Evaluation metrics: %+v", metrics)
+            
+            // Alert if performance degrades
+            if metrics.ErrorRate > 0.1 { // 10% error rate threshold
+                log.Printf("WARNING: High error rate detected: %.2f%%", metrics.ErrorRate*100)
+            }
+        }
+    }
+}
+```
+
+## Best Practices
+
+### Evaluation Design
+
+- Use realistic test cases based on actual guest interactions
+- Include edge cases and error scenarios
+- Test both positive and negative outcomes
+- Validate against hospitality industry standards
+
+### Performance Considerations
+
+- Run evaluations in parallel for efficiency
+- Cache evaluation results for repeated tests
+- Monitor evaluation execution time
+- Use appropriate timeouts for long-running evaluations
+
+### Quality Assurance
+
+- Regularly update test cases based on new requirements
+- Monitor evaluation metrics over time
+- Implement automated alerts for performance degradation
+- Maintain evaluation documentation and standards
+
+### Hotel-Specific Testing
+
+- Test guest preference matching accuracy
+- Validate allergy and dietary restriction handling
+- Ensure compliance with hospitality industry standards
+- Test multilingual support and cultural sensitivity

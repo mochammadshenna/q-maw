@@ -1,0 +1,25 @@
+---
+config:
+  temperature: 0.1
+  maxOutputTokens: 1000
+input:
+  schema:
+    imageUrl: string
+    prompt: string
+  default:
+    prompt: "What items are on this menu?"
+output:
+  schema:
+    extractedText: string
+    answer: string
+---
+
+Extract all text from this menu image in order, then answer the customer's question.
+
+Customer question: {{prompt}}
+
+Instructions:
+1. First, carefully extract ALL text from the menu image
+2. Then provide a helpful answer to the customer's question based on the extracted menu text
+3. Be thorough and accurate in your text extraction
+4. Format your response clearly

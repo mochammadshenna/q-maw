@@ -1,0 +1,26 @@
+---
+system: "Answer questions using the tools you have."
+tools: [generateGuestWelcome]
+input:
+  schema:
+    guest_name: string
+    room_number: string
+    language: string
+    voice_type: string
+    special_requests: string
+  default:
+    guest_name: "Valued Guest"
+    room_number: "101"
+    language: "en"
+    voice_type: "welcoming"
+    special_requests: ""
+---
+
+Generate a personalized welcome message for: {{guest_name}}
+
+Room Number: {{room_number}}
+Language: {{language}}
+Voice Type: {{voice_type}}
+{% if special_requests %}Special Requests: {{special_requests}}{% endif %}
+
+Use the generateGuestWelcome tool to create a warm, personalized welcome message for hotel guests with room-specific information and any special requests.

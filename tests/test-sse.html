@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-MAW SSE Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .event-log {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            height: 400px;
+            overflow-y: auto;
+        }
+
+        .event {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+            background: white;
+        }
+
+        .event.menu {
+            border-color: #28a745;
+        }
+
+        .event.order {
+            border-color: #ffc107;
+        }
+
+        .event.analytics {
+            border-color: #17a2b8;
+        }
+
+        .event.notification {
+            border-color: #dc3545;
+        }
+
+        .event.progress {
+            border-color: #6f42c1;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+        }
+
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .controls {
+            margin: 20px 0;
+        }
+
+        input,
+        select {
+            padding: 5px;
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 Q-MAW SSE Test Dashboard</h1>
+
+        <div class="controls">
+            <label>User Type:</label>
+            <select id="userType">
+                <option value="guest">Guest</option>
+                <option value="staff" selected>Staff</option>
+                <option value="manager">Manager</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <label>Channels:</label>
+            <input type="checkbox" id="menu" checked> Menu Updates
+            <input type="checkbox" id="order" checked> Order Status
+            <input type="checkbox" id="analytics" checked> Analytics
+            <input type="checkbox" id="notifications" checked> Notifications
+            <input type="checkbox" id="progress" checked> Generation Progress
+
+            <button onclick="connectSSE()">Connect to SSE</button>
+            <button onclick="disconnectSSE()">Disconnect</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+
+        <div id="status" class="status disconnected">Disconnected</div>
+
+        <h3>📨 Event Log</h3>
+        <div id="eventLog" class="event-log"></div>
+
+        <h3>🧪 Test API Endpoints</h3>
+        <button onclick="testChat()">Test Chat API</button>
+        <button onclick="testRAGMenu()">Test RAG Menu</button>
+        <button onclick="testHealth()">Test Health</button>
+        <button onclick="getSSEStats()">Get SSE Stats</button>
+    </div>
+
+    <script>
+        let eventSource = null;
+        let eventCount = 0;
+
+        function connectSSE() {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            const userType = document.getElementById('userType').value;
+            const channels = [];
+
+            if (document.getElementById('menu').checked) channels.push('menu_updates');
+            if (document.getElementById('order').checked) channels.push('order_status');
+            if (document.getElementById('analytics').checked) channels.push('analytics');
+            if (document.getElementById('notifications').checked) channels.push('notifications');
+            if (document.getElementById('progress').checked) channels.push('generation_progress');
+
+            const url = `http://localhost:9005/sse?user_type=${userType}&channels=${channels.join(',')}`;
+
+            eventSource = new EventSource(url);
+
+            eventSource.onopen = function () {
+                updateStatus('Connected to SSE', 'connected');
+                addEvent('system', 'Connected to SSE endpoint', { url: url });
+            };
+
+            eventSource.onmessage = function (event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    addEvent('general', 'General Event', data);
+                } catch (e) {
+                    addEvent('general', 'Raw Event', { data: event.data });
+                }
+            };
+
+            // Specific event listeners
+            eventSource.addEventListener('menu_update', function (event) {
+                const data = JSON.parse(event.data);
+                addEvent('menu', '🍽️ Menu Update', data);
+            });
+
+            eventSource.addEventListener('order_status', function (event) {
+                const data = JSON.parse(event.data);
+                addEvent('order', '📦 Order Status', data);
+            });
+
+            eventSource.addEventListener('analytics', function (event) {
+                const data = JSON.parse(event.data);
+                addEvent('analytics', '📊 Analytics Update', data);
+            });
+
+            eventSource.addEventListener('notification', function (event) {
+                const data = JSON.parse(event.data);
+                addEvent('notification', '🔔 Notification', data);
+            });
+
+            eventSource.addEventListener('generation_progress', function (event) {
+                const data = JSON.parse(event.data);
+                addEvent('progress', '🤖 Generation Progress', data);
+            });
+
+            eventSource.onerror = function (event) {
+                updateStatus('SSE Connection Error', 'disconnected');
+                addEvent('system', '❌ SSE Error', { error: event.type });
+            };
+        }
+
+        function disconnectSSE() {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+                updateStatus('Disconnected', 'disconnected');
+                addEvent('system', 'Disconnected from SSE', {});
+            }
+        }
+
+        function updateStatus(message, className) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${className}`;
+        }
+
+        function addEvent(type, title, data) {
+            const log = document.getElementById('eventLog');
+            const eventDiv = document.createElement('div');
+            eventDiv.className = `event ${type}`;
+
+            eventCount++;
+            const timestamp = new Date().toLocaleTimeString();
+
+            eventDiv.innerHTML = `
+                <strong>#${eventCount} [${timestamp}] ${title}</strong><br>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+
+            log.appendChild(eventDiv);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('eventLog').innerHTML = '';
+            eventCount = 0;
+        }
+
+        // API Test Functions
+        async function testChat() {
+            try {
+                const response = await fetch('http://localhost:9005/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Hello, can you help with menu recommendations?' })
+                });
+                const data = await response.json();
+                addEvent('api', '💬 Chat API Response', data);
+            } catch (error) {
+                addEvent('api', '❌ Chat API Error', { error: error.message });
+            }
+        }
+
+        async function testRAGMenu() {
+            try {
+                const response = await fetch('http://localhost:9005/rag-menu', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        guest_id: 'test-guest',
+                        preferences: { dietary_restrictions: ['vegetarian'] }
+                    })
+                });
+                const data = await response.json();
+                addEvent('api', '🍽️ RAG Menu API Response', data);
+            } catch (error) {
+                addEvent('api', '❌ RAG Menu API Error', { error: error.message });
+            }
+        }
+
+        async function testHealth() {
+            try {
+                const response = await fetch('http://localhost:9005/health');
+                const data = await response.json();
+                addEvent('api', '❤️ Health Check', data);
+            } catch (error) {
+                addEvent('api', '❌ Health Check Error', { error: error.message });
+            }
+        }
+
+        async function getSSEStats() {
+            try {
+                const response = await fetch('http://localhost:9005/sse/stats');
+                const data = await response.json();
+                addEvent('api', '📈 SSE Statistics', data);
+            } catch (error) {
+                addEvent('api', '❌ SSE Stats Error', { error: error.message });
+            }
+        }
+
+        // Auto-connect on page load
+        window.onload = function () {
+            addEvent('system', '🚀 Q-MAW SSE Test Dashboard Loaded', {
+                timestamp: new Date().toISOString(),
+                instructions: 'Click "Connect to SSE" to start receiving events'
+            });
+        };
+    </script>
+</body>
+
+</html>

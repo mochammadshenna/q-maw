@@ -1,0 +1,61 @@
+
+Update available v1.20.0 → v1.21.0
+To update to the latest version using your package manager, run
+npm install -g genkit-cli
+For other CLI management options, visit https://genkit.dev/docs/devtools/
+Run genkit config set updateNotificationsOptOut true to disable these notifications
+
+Telemetry API running on http://localhost:4033
+Project root: /Users/msw/Desktop/q-maw
+Genkit Developer UI: http://localhost:4000
+2025/10/07 11:57:07 INFO Database initialized successfully
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+2025/10/07 11:57:07 INFO Initializing SSE manager
+2025/10/07 11:57:07 INFO SSE manager started successfully
+2025/10/07 11:57:07 INFO AI agent services initialized api_key_manager=true session_service=true chat_service=true ai_agent_service=true
+[GIN-debug] POST   /chat                     --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /code-review              --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /development-workflow     --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /dotprompt-menu-assistant --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /dotprompt-menu-generator --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /dotprompt-vision-reader  --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /emergency-announcement-tts --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /generate                 --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /generate-multimodal      --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /generate-streaming       --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /generate-structured      --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /guest-voice-request-stt  --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /guest-welcome-tts        --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /hotel-announcement-tts   --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /image-optimization       --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /menu-assistant           --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /menu-item-generator      --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /multilingual-tts         --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /new-command-generator    --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+2025/10/07 11:57:07 INFO SSE manager event loop started
+[GIN-debug] POST   /project-structure-generator --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /rag-menu                 --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /room-service-tts         --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /static-menu              --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /testing-standards        --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /tool-menu                --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /vanilla                  --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /vision-menu              --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /vision-menu-reader       --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /voice-command-processing --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] POST   /vue-project-standards    --> q-maw/internal/server.(*Server).setupRoutes.(*Server).createGenkitFlowHandler.func4 (7 handlers)
+[GIN-debug] GET    /health                   --> q-maw/internal/server.(*Server).healthHandler-fm (7 handlers)
+[GIN-debug] GET    /sse                      --> q-maw/internal/streaming.(*SSEManager).HandleSSE-fm (7 handlers)
+[GIN-debug] GET    /sse/stats                --> q-maw/internal/server.(*Server).sseStatsHandler-fm (7 handlers)
+[GIN-debug] GET    /api                      --> q-maw/internal/server.(*Server).apiHandler-fm (7 handlers)
+[GIN-debug] GET    /                         --> q-maw/internal/server.(*Server).setupRoutes.func2 (7 handlers)
+2025/10/07 11:57:07 INFO Q-MAW hybrid server initialized environment=dev host=localhost port=9005 sse_enabled=true ai_agent_enabled=true
+2025/10/07 11:57:07 INFO Application started successfully
+2025/10/07 11:57:07 INFO Server running on http://%s:%s localhost=9005
+2025/10/07 11:57:07 INFO Genkit Developer UI: http://localhost:4000
+2025/10/07 11:57:07 INFO Starting Q-MAW server  host=localhost port=9005 read_timeout=30 write_timeout=30
